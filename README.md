@@ -18,7 +18,7 @@ A research project on pattern matching and statistical estimation built from ene
 
 Outcomes come from a system whose energy function is known. With the right energy, a one-parameter model beats a pattern matcher by a factor of ten or more. With the wrong one, more data stop helping.
 
-The gap is widest where there are no data at all. Both methods below learned from 200 observations with $x$ between −1 and 1:
+The gap is widest where there are no data at all. The models below learned from the same 200 observations with $x$ between −1 and 1:
 
 | Error when predicting at | Pattern matching | Energy with known form | Wrong energy |
 |---|---:|---:|---:|
