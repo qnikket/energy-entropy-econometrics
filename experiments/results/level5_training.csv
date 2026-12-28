@@ -1,0 +1,19 @@
+test,method,effect,truth,miss,std_error_of_miss
+past earnings,EEPM,-1752,0,-1752,224.14
+past earnings,Entropy balancing,-1313.7,0,-1313.7,179.11
+past earnings,"Forest, doubly robust",-1359.9,0,-1359.9,273.44
+past earnings,Linear regression,-1370,0,-1370,193.5
+past earnings,Nearest neighbour,-1397.3,0,-1397.3,467.04
+past earnings,No adjustment,-12119,0,-12119,280.07
+training,EEPM,913.03,1794.3,-881.31,425.14
+training,Entropy balancing,1270.7,1794.3,-523.6,410.25
+training,"Forest, doubly robust",1561.6,1794.3,-232.7,524.38
+training,Linear regression,689.86,1794.3,-1104.5,378.48
+training,Nearest neighbour,2260.6,1794.3,466.27,712.57
+training,No adjustment,-8497.5,1794.3,-10292,369.48
+zero effect,EEPM,-947.06,0,-947.06,564.67
+zero effect,Entropy balancing,-512.77,0,-512.77,584.49
+zero effect,"Forest, doubly robust",-210.86,0,-210.86,559.77
+zero effect,Linear regression,-1072.1,0,-1072.1,384.76
+zero effect,Nearest neighbour,-246.18,0,-246.18,900.88
+zero effect,No adjustment,-10292,0,-10292,277.39

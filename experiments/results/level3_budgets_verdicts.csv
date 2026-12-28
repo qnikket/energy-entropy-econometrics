@@ -1,0 +1,5 @@
+prediction,held,statement,evidence
+3h,no,"Later years: the true constraint cuts error by at least 10% for the kernel, forest and EEPM","Linear regression 1.12 (1.03 to 1.21), Kernel 0.93 (0.90 to 0.95), Local linear 2.62 (1.93 to 3.68), Random forest 0.58 (0.56 to 0.62), EEPM 0.86 (0.81 to 0.89)"
+3i,no,"Later years: with the constraint, EEPM is within 5% of the best numeric method given it",against Random forest: 1.161 (1.022 to 1.257)
+3j,no,"Later years: the wrong constraint is at least 10% worse than the true one for the kernel, forest and EEPM","Linear regression 0.99 (0.96 to 1.03), Kernel 1.10 (0.96 to 1.32), Local linear 0.59 (0.52 to 0.69), Random forest 1.70 (1.63 to 1.78), EEPM 1.17 (1.05 to 1.39)"
+3k,no,Same years: the constraint changes error by less than 5% for every local method,"Kernel 1.13 (1.11 to 1.16), Local linear 1.27 (1.23 to 1.32), Random forest 1.08 (1.06 to 1.10), EEPM 1.18 (1.14 to 1.21)"

@@ -1,0 +1,5 @@
+prediction,held,statement,evidence
+3d,yes,Using visit counts beats treating states equally by at least 10%,"error ratio 0.754, 95% interval 0.667 to 0.855"
+3e,yes,"Given the counts, EEPM ties local linear (within 5%)","error ratio 0.996, 95% interval 0.935 to 1.061"
+3f,no,"Once counts are used, adding entropy toward equal weights gains less than 1%","error ratio 0.979, 95% interval 0.936 to 1.005"
+3g,no,"When counts are missing from the noise term, entropy toward the counts helps by at least 2%","error ratio 0.954, 95% interval 0.897 to 1.012"

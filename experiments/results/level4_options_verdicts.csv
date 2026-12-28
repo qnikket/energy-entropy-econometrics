@@ -1,0 +1,7 @@
+prediction,held,statement,evidence
+4a,no,"Beyond the observed strikes, the constraint at least halves the error of the best method that smooths prices, on all three","ratios 0.70, 6.46, 1.32"
+4b,no,"With the same constraint and reference, entropy and quadratic distance agree within 20% on all three","ratios 0.92, 1.52, 0.79"
+4c,no,"Entropy with an equal-weight reference is at least 25% worse than with history as reference, on all three","ratios 0.84, 0.53, 1.12"
+4d,yes,"The one-volatility lognormal law is at least 25% worse than the constraint with history, on all three","ratios 6.95, 3.36, 1.47"
+4e,yes,"Between observed strikes, the best method that smooths prices is within 5% of the price, on all three","ratios 0.03, 0.02, 0.01"
+4f,no,"Beyond the observed strikes, the best of three volatility curves comes within 25% of the constraint or beats it, on at least two of three","ratios 2.05, 0.50, 1.38"

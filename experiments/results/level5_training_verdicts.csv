@@ -1,0 +1,5 @@
+prediction,held,statement,evidence
+5a,yes,"Zero-effect test: no adjustment misses by more than $5,000","$10,292"
+5b,yes,"Zero-effect test: EEPM misses by less than $1,000",$947
+5c,yes,Zero-effect test: EEPM is not clearly the best (some other adjusted method is as close or closer),"Linear regression $1,072, Nearest neighbour $246, Entropy balancing $513, EEPM $947, Forest, doubly robust $211"
+5d,yes,"Past-earnings test: at least one adjusted method misses by more than $1,000","Linear regression, Nearest neighbour, Entropy balancing, EEPM, Forest, doubly robust"

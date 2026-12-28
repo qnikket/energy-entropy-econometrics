@@ -1,0 +1,79 @@
+surface,where,method,percent,dollars,median_percent,log_error,in_spread,options
+"S&P 500, April 2013",beyond,Kernel on prices,1403,9.8275,651.03,2.0388,0,100
+"S&P 500, April 2013",beyond,"EEPM on prices, no energy",1403,9.8275,651.03,2.0388,0.01,100
+"S&P 500, April 2013",beyond,Local linear on log prices,24.946,0.27759,22.343,0.32422,0.41,100
+"S&P 500, April 2013",beyond,Gaussian process on log prices,922.7,4.009,74.333,1.2528,0.27,100
+"S&P 500, April 2013",beyond,"Lognormal law, one volatility",120.63,2.5696,99.961,3.6495,0.01,100
+"S&P 500, April 2013",beyond,"Volatility curve, quadratic",201.42,1.2195,70.588,1.0443,0.18,100
+"S&P 500, April 2013",beyond,"Volatility curve, flat beyond the data",66.843,1.3656,83.87,2.5729,0.11,100
+"S&P 500, April 2013",beyond,"Volatility curve, straight line",35.651,0.22413,12.427,0.66494,0.59,100
+"S&P 500, April 2013",beyond,"Constraint + entropy, equal-weight reference",14.521,0.2289,10.674,0.15903,0.85,100
+"S&P 500, April 2013",beyond,"Constraint + entropy, lognormal reference",49.665,1.2035,52.941,0.87153,0.22,100
+"S&P 500, April 2013",beyond,"Constraint + entropy, history as reference",17.363,0.2589,14.368,0.18741,0.73,100
+"S&P 500, April 2013",beyond,"Constraint + quadratic, history as reference",18.835,0.25168,10.16,0.34014,0.77,100
+"S&P 500, April 2013",beyond,"Constraint + smoothest curve, no reference",577.52,4.4364,169.57,1.5487,0.1,100
+"S&P 500, April 2013",inside,Kernel on prices,4.1691,0.11739,1.3876,0.040671,0.93846,65
+"S&P 500, April 2013",inside,"EEPM on prices, no energy",4.2963,0.10473,1.3866,0.041749,0.95385,65
+"S&P 500, April 2013",inside,Local linear on log prices,4.1486,0.09913,2.3298,0.04065,0.98462,65
+"S&P 500, April 2013",inside,Gaussian process on log prices,3.4391,0.054532,0.98601,0.034216,0.98462,65
+"S&P 500, April 2013",inside,"Lognormal law, one volatility",98.2,2.7576,98.406,2.8351,0.046154,65
+"S&P 500, April 2013",inside,"Volatility curve, quadratic",22.512,0.8043,18.612,0.27342,0.44615,65
+"S&P 500, April 2013",inside,"Volatility curve, flat beyond the data",22.512,0.8043,18.612,0.27342,0.44615,65
+"S&P 500, April 2013",inside,"Volatility curve, straight line",19.509,0.80833,13.624,0.27761,0.61538,65
+"S&P 500, April 2013",inside,"Constraint + entropy, equal-weight reference",8.2551,0.34957,5.3252,0.086381,0.92308,65
+"S&P 500, April 2013",inside,"Constraint + entropy, lognormal reference",13.735,0.30725,11.343,0.13543,0.86154,65
+"S&P 500, April 2013",inside,"Constraint + entropy, history as reference",8.2973,0.322,5.4914,0.081957,0.93846,65
+"S&P 500, April 2013",inside,"Constraint + quadratic, history as reference",11.766,0.30545,5.4517,0.11236,0.87692,65
+"S&P 500, April 2013",inside,"Constraint + smoothest curve, no reference",11.399,0.29979,5.2037,0.10776,0.90769,65
+"S&P 500, June 2013",beyond,Kernel on prices,1003.7,14.317,585.71,1.8891,0,101
+"S&P 500, June 2013",beyond,"EEPM on prices, no energy",1003.7,14.317,585.71,1.8891,0,101
+"S&P 500, June 2013",beyond,Local linear on log prices,25.556,0.35542,16.884,0.25747,0.61386,101
+"S&P 500, June 2013",beyond,Gaussian process on log prices,6.408,0.10172,3.07,0.058854,0.9604,101
+"S&P 500, June 2013",beyond,"Lognormal law, one volatility",139.2,3.8549,99.355,3.3524,0,101
+"S&P 500, June 2013",beyond,"Volatility curve, quadratic",20.685,0.38163,16.632,0.25414,0.70297,101
+"S&P 500, June 2013",beyond,"Volatility curve, flat beyond the data",74.055,1.999,86.149,2.2752,0.019802,101
+"S&P 500, June 2013",beyond,"Volatility curve, straight line",45.137,0.76571,32.577,0.3964,0.23762,101
+"S&P 500, June 2013",beyond,"Constraint + entropy, equal-weight reference",21.963,0.4735,8.5672,0.17183,0.53465,101
+"S&P 500, June 2013",beyond,"Constraint + entropy, lognormal reference",62.359,1.7145,74.329,1.2405,0.029703,101
+"S&P 500, June 2013",beyond,"Constraint + entropy, history as reference",41.382,0.95929,38.478,0.32249,0.19802,101
+"S&P 500, June 2013",beyond,"Constraint + quadratic, history as reference",27.238,0.60145,22.324,0.22768,0.37624,101
+"S&P 500, June 2013",beyond,"Constraint + smoothest curve, no reference",402.98,6.3596,167.89,1.1793,0.10891,101
+"S&P 500, June 2013",inside,Kernel on prices,3.0207,0.11288,0.70601,0.02899,0.90909,66
+"S&P 500, June 2013",inside,"EEPM on prices, no energy",2.8319,0.11168,0.54152,0.027016,0.90909,66
+"S&P 500, June 2013",inside,Local linear on log prices,2.2505,0.056499,0.75117,0.021384,0.95455,66
+"S&P 500, June 2013",inside,Gaussian process on log prices,2.4824,0.1272,1.1653,0.024101,0.95455,66
+"S&P 500, June 2013",inside,"Lognormal law, one volatility",113.37,3.8387,94.42,2.5981,0.015152,66
+"S&P 500, June 2013",inside,"Volatility curve, quadratic",6.2893,0.24818,2.3778,0.078298,0.80303,66
+"S&P 500, June 2013",inside,"Volatility curve, flat beyond the data",6.2352,0.24792,2.3778,0.075834,0.80303,66
+"S&P 500, June 2013",inside,"Volatility curve, straight line",8.5482,0.40165,5.2815,0.089943,0.68182,66
+"S&P 500, June 2013",inside,"Constraint + entropy, equal-weight reference",7.1846,0.36507,3.9895,0.066709,0.81818,66
+"S&P 500, June 2013",inside,"Constraint + entropy, lognormal reference",11.287,0.38675,7.5,0.11032,0.77273,66
+"S&P 500, June 2013",inside,"Constraint + entropy, history as reference",10.632,0.30531,3.0426,0.11416,0.81818,66
+"S&P 500, June 2013",inside,"Constraint + quadratic, history as reference",9.948,0.31516,3.4184,0.10721,0.81818,66
+"S&P 500, June 2013",inside,"Constraint + smoothest curve, no reference",9.0266,0.30091,5.051,0.098956,0.93939,66
+"Crude oil, October 2012",beyond,Kernel on prices,692,1.5163,546.08,1.745,0,102
+"Crude oil, October 2012",beyond,"EEPM on prices, no energy",692,1.5163,546.08,1.745,0,102
+"Crude oil, October 2012",beyond,Local linear on log prices,28.823,0.059871,23.843,0.3993,0.10784,102
+"Crude oil, October 2012",beyond,Gaussian process on log prices,26.884,0.061598,13.424,0.20476,0.23529,102
+"Crude oil, October 2012",beyond,"Lognormal law, one volatility",52.156,0.14615,54.628,1.1795,0.019608,102
+"Crude oil, October 2012",beyond,"Volatility curve, quadratic",48.99,0.11189,45.555,0.5193,0.078431,102
+"Crude oil, October 2012",beyond,"Volatility curve, flat beyond the data",50.203,0.12013,51.947,1.2191,0.098039,102
+"Crude oil, October 2012",beyond,"Volatility curve, straight line",50.277,0.12851,41.401,1.7434,0,102
+"Crude oil, October 2012",beyond,"Constraint + entropy, equal-weight reference",39.712,0.089701,34.498,0.55384,0.039216,102
+"Crude oil, October 2012",beyond,"Constraint + entropy, lognormal reference",50.821,0.12208,51.431,1.271,0.039216,102
+"Crude oil, October 2012",beyond,"Constraint + entropy, history as reference",35.464,0.072453,31.492,0.54732,0.16667,102
+"Crude oil, October 2012",beyond,"Constraint + quadratic, history as reference",44.736,0.096193,39.28,1.0472,0.11765,102
+"Crude oil, October 2012",beyond,"Constraint + smoothest curve, no reference",65.649,0.15264,78.355,1.9965,0.058824,102
+"Crude oil, October 2012",inside,Kernel on prices,1.1753,0.0078116,0.54357,0.011751,0.98333,60
+"Crude oil, October 2012",inside,"EEPM on prices, no energy",1.2017,0.008946,0.65222,0.012,0.96667,60
+"Crude oil, October 2012",inside,Local linear on log prices,0.99836,0.0046905,0.65535,0.0099723,1,60
+"Crude oil, October 2012",inside,Gaussian process on log prices,0.99853,0.0040569,0.46651,0.0099917,1,60
+"Crude oil, October 2012",inside,"Lognormal law, one volatility",44.07,0.13683,40.46,0.98022,0.05,60
+"Crude oil, October 2012",inside,"Volatility curve, quadratic",8.8121,0.058408,7.7034,0.086373,0.25,60
+"Crude oil, October 2012",inside,"Volatility curve, flat beyond the data",8.8121,0.058408,7.7034,0.086373,0.25,60
+"Crude oil, October 2012",inside,"Volatility curve, straight line",36.998,0.22959,36.676,0.44504,0.033333,60
+"Crude oil, October 2012",inside,"Constraint + entropy, equal-weight reference",2.6556,0.010983,1.5019,0.026746,0.75,60
+"Crude oil, October 2012",inside,"Constraint + entropy, lognormal reference",2.0911,0.0093437,1.4503,0.021077,0.85,60
+"Crude oil, October 2012",inside,"Constraint + entropy, history as reference",2.0295,0.0082787,1.0876,0.020385,0.9,60
+"Crude oil, October 2012",inside,"Constraint + quadratic, history as reference",1.9147,0.0082488,1.0313,0.019162,0.91667,60
+"Crude oil, October 2012",inside,"Constraint + smoothest curve, no reference",2.1638,0.0087094,1.2527,0.021793,0.85,60

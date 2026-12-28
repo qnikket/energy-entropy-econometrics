@@ -1,0 +1,271 @@
+test,method,knowledge,split,cluster,mean_sq,n,error
+"budgets, later years",Linear regression,none,,85,0.0029514,89,
+"budgets, later years",Linear regression,none,,86,0.0033513,88,
+"budgets, later years",Linear regression,none,,87,0.0035285,87,
+"budgets, later years",Linear regression,none,,88,0.0043775,86,
+"budgets, later years",Linear regression,none,,89,0.0026159,84,
+"budgets, later years",Linear regression,none,,90,0.0027717,80,
+"budgets, later years",Linear regression,none,,91,0.0026544,81,
+"budgets, later years",Linear regression,none,,92,0.0029766,77,
+"budgets, later years",Kernel,none,,85,0.0025944,89,
+"budgets, later years",Kernel,none,,86,0.002896,88,
+"budgets, later years",Kernel,none,,87,0.0032516,87,
+"budgets, later years",Kernel,none,,88,0.0044079,86,
+"budgets, later years",Kernel,none,,89,0.0050666,84,
+"budgets, later years",Kernel,none,,90,0.0067774,80,
+"budgets, later years",Kernel,none,,91,0.0098555,81,
+"budgets, later years",Kernel,none,,92,0.012769,77,
+"budgets, later years",Local linear,none,,85,0.0025127,89,
+"budgets, later years",Local linear,none,,86,0.0046506,88,
+"budgets, later years",Local linear,none,,87,0.0034338,87,
+"budgets, later years",Local linear,none,,88,0.004154,86,
+"budgets, later years",Local linear,none,,89,0.0028431,84,
+"budgets, later years",Local linear,none,,90,0.0038921,80,
+"budgets, later years",Local linear,none,,91,0.01011,81,
+"budgets, later years",Local linear,none,,92,0.013085,77,
+"budgets, later years",Random forest,none,,85,0.0049862,89,
+"budgets, later years",Random forest,none,,86,0.0059893,88,
+"budgets, later years",Random forest,none,,87,0.0066864,87,
+"budgets, later years",Random forest,none,,88,0.0081152,86,
+"budgets, later years",Random forest,none,,89,0.0092868,84,
+"budgets, later years",Random forest,none,,90,0.012509,80,
+"budgets, later years",Random forest,none,,91,0.016602,81,
+"budgets, later years",Random forest,none,,92,0.01981,77,
+"budgets, later years",EEPM,none,,85,0.0025722,89,
+"budgets, later years",EEPM,none,,86,0.0030968,88,
+"budgets, later years",EEPM,none,,87,0.0034188,87,
+"budgets, later years",EEPM,none,,88,0.0047796,86,
+"budgets, later years",EEPM,none,,89,0.0055519,84,
+"budgets, later years",EEPM,none,,90,0.0077663,80,
+"budgets, later years",EEPM,none,,91,0.010887,81,
+"budgets, later years",EEPM,none,,92,0.014052,77,
+"budgets, later years",Linear regression,true,,85,0.003013,89,
+"budgets, later years",Linear regression,true,,86,0.0031638,88,
+"budgets, later years",Linear regression,true,,87,0.0035952,87,
+"budgets, later years",Linear regression,true,,88,0.0045778,86,
+"budgets, later years",Linear regression,true,,89,0.0036229,84,
+"budgets, later years",Linear regression,true,,90,0.0041423,80,
+"budgets, later years",Linear regression,true,,91,0.0044846,81,
+"budgets, later years",Linear regression,true,,92,0.0050913,77,
+"budgets, later years",Kernel,true,,85,0.0025131,89,
+"budgets, later years",Kernel,true,,86,0.0024236,88,
+"budgets, later years",Kernel,true,,87,0.0026011,87,
+"budgets, later years",Kernel,true,,88,0.0041007,86,
+"budgets, later years",Kernel,true,,89,0.0045212,84,
+"budgets, later years",Kernel,true,,90,0.0051101,80,
+"budgets, later years",Kernel,true,,91,0.0082496,81,
+"budgets, later years",Kernel,true,,92,0.011199,77,
+"budgets, later years",Local linear,true,,85,0.007859,89,
+"budgets, later years",Local linear,true,,86,0.009133,88,
+"budgets, later years",Local linear,true,,87,0.025116,87,
+"budgets, later years",Local linear,true,,88,0.023843,86,
+"budgets, later years",Local linear,true,,89,0.094924,84,
+"budgets, later years",Local linear,true,,90,0.06062,80,
+"budgets, later years",Local linear,true,,91,0.03859,81,
+"budgets, later years",Local linear,true,,92,0.04552,77,
+"budgets, later years",Random forest,true,,85,0.0019764,89,
+"budgets, later years",Random forest,true,,86,0.0022247,88,
+"budgets, later years",Random forest,true,,87,0.0022494,87,
+"budgets, later years",Random forest,true,,88,0.0036599,86,
+"budgets, later years",Random forest,true,,89,0.0035477,84,
+"budgets, later years",Random forest,true,,90,0.0032574,80,
+"budgets, later years",Random forest,true,,91,0.0049247,81,
+"budgets, later years",Random forest,true,,92,0.0066201,77,
+"budgets, later years",EEPM,true,,85,0.002082,89,
+"budgets, later years",EEPM,true,,86,0.0019252,88,
+"budgets, later years",EEPM,true,,87,0.0022296,87,
+"budgets, later years",EEPM,true,,88,0.0035804,86,
+"budgets, later years",EEPM,true,,89,0.0040533,84,
+"budgets, later years",EEPM,true,,90,0.0045995,80,
+"budgets, later years",EEPM,true,,91,0.0085665,81,
+"budgets, later years",EEPM,true,,92,0.01177,77,
+"budgets, later years",Linear regression,wrong,,85,0.0032589,89,
+"budgets, later years",Linear regression,wrong,,86,0.0034335,88,
+"budgets, later years",Linear regression,wrong,,87,0.0038779,87,
+"budgets, later years",Linear regression,wrong,,88,0.005068,86,
+"budgets, later years",Linear regression,wrong,,89,0.0033951,84,
+"budgets, later years",Linear regression,wrong,,90,0.0033369,80,
+"budgets, later years",Linear regression,wrong,,91,0.0043888,81,
+"budgets, later years",Linear regression,wrong,,92,0.0044645,77,
+"budgets, later years",Kernel,wrong,,85,0.0031929,89,
+"budgets, later years",Kernel,wrong,,86,0.0062354,88,
+"budgets, later years",Kernel,wrong,,87,0.0060393,87,
+"budgets, later years",Kernel,wrong,,88,0.0081837,86,
+"budgets, later years",Kernel,wrong,,89,0.0041877,84,
+"budgets, later years",Kernel,wrong,,90,0.0046965,80,
+"budgets, later years",Kernel,wrong,,91,0.0066913,81,
+"budgets, later years",Kernel,wrong,,92,0.0094604,77,
+"budgets, later years",Local linear,wrong,,85,0.0055684,89,
+"budgets, later years",Local linear,wrong,,86,0.0051655,88,
+"budgets, later years",Local linear,wrong,,87,0.0086238,87,
+"budgets, later years",Local linear,wrong,,88,0.013128,86,
+"budgets, later years",Local linear,wrong,,89,0.020878,84,
+"budgets, later years",Local linear,wrong,,90,0.017933,80,
+"budgets, later years",Local linear,wrong,,91,0.016898,81,
+"budgets, later years",Local linear,wrong,,92,0.018672,77,
+"budgets, later years",Random forest,wrong,,85,0.0052381,89,
+"budgets, later years",Random forest,wrong,,86,0.0066393,88,
+"budgets, later years",Random forest,wrong,,87,0.0074073,87,
+"budgets, later years",Random forest,wrong,,88,0.0092247,86,
+"budgets, later years",Random forest,wrong,,89,0.0086059,84,
+"budgets, later years",Random forest,wrong,,90,0.011791,80,
+"budgets, later years",Random forest,wrong,,91,0.015384,81,
+"budgets, later years",Random forest,wrong,,92,0.018482,77,
+"budgets, later years",EEPM,wrong,,85,0.0031737,89,
+"budgets, later years",EEPM,wrong,,86,0.0050382,88,
+"budgets, later years",EEPM,wrong,,87,0.0058489,87,
+"budgets, later years",EEPM,wrong,,88,0.0084023,86,
+"budgets, later years",EEPM,wrong,,89,0.0043714,84,
+"budgets, later years",EEPM,wrong,,90,0.0056047,80,
+"budgets, later years",EEPM,wrong,,91,0.0085252,81,
+"budgets, later years",EEPM,wrong,,92,0.011774,77,
+"budgets, same years",Linear regression,none,0,,,0,0.054499
+"budgets, same years",Kernel,none,0,,,0,0.040931
+"budgets, same years",Local linear,none,0,,,0,0.036935
+"budgets, same years",Random forest,none,0,,,0,0.03916
+"budgets, same years",EEPM,none,0,,,0,0.036828
+"budgets, same years",Linear regression,true,0,,,0,0.059303
+"budgets, same years",Kernel,true,0,,,0,0.046793
+"budgets, same years",Local linear,true,0,,,0,0.049747
+"budgets, same years",Random forest,true,0,,,0,0.043938
+"budgets, same years",EEPM,true,0,,,0,0.043379
+"budgets, same years",Linear regression,wrong,0,,,0,0.065433
+"budgets, same years",Kernel,wrong,0,,,0,0.053718
+"budgets, same years",Local linear,wrong,0,,,0,0.052822
+"budgets, same years",Random forest,wrong,0,,,0,0.050117
+"budgets, same years",EEPM,wrong,0,,,0,0.048076
+"budgets, same years",Linear regression,none,1,,,0,0.056597
+"budgets, same years",Kernel,none,1,,,0,0.044659
+"budgets, same years",Local linear,none,1,,,0,0.038274
+"budgets, same years",Random forest,none,1,,,0,0.042532
+"budgets, same years",EEPM,none,1,,,0,0.038602
+"budgets, same years",Linear regression,true,1,,,0,0.063785
+"budgets, same years",Kernel,true,1,,,0,0.052196
+"budgets, same years",Local linear,true,1,,,0,0.049414
+"budgets, same years",Random forest,true,1,,,0,0.046463
+"budgets, same years",EEPM,true,1,,,0,0.047967
+"budgets, same years",Linear regression,wrong,1,,,0,0.063494
+"budgets, same years",Kernel,wrong,1,,,0,0.052334
+"budgets, same years",Local linear,wrong,1,,,0,0.048483
+"budgets, same years",Random forest,wrong,1,,,0,0.048661
+"budgets, same years",EEPM,wrong,1,,,0,0.047713
+"budgets, same years",Linear regression,none,2,,,0,0.050775
+"budgets, same years",Kernel,none,2,,,0,0.042113
+"budgets, same years",Local linear,none,2,,,0,0.036299
+"budgets, same years",Random forest,none,2,,,0,0.041488
+"budgets, same years",EEPM,none,2,,,0,0.037199
+"budgets, same years",Linear regression,true,2,,,0,0.056591
+"budgets, same years",Kernel,true,2,,,0,0.045839
+"budgets, same years",Local linear,true,2,,,0,0.045224
+"budgets, same years",Random forest,true,2,,,0,0.045787
+"budgets, same years",EEPM,true,2,,,0,0.043793
+"budgets, same years",Linear regression,wrong,2,,,0,0.060148
+"budgets, same years",Kernel,wrong,2,,,0,0.051835
+"budgets, same years",Local linear,wrong,2,,,0,0.046173
+"budgets, same years",Random forest,wrong,2,,,0,0.047358
+"budgets, same years",EEPM,wrong,2,,,0,0.045377
+"budgets, same years",Linear regression,none,3,,,0,0.055963
+"budgets, same years",Kernel,none,3,,,0,0.04584
+"budgets, same years",Local linear,none,3,,,0,0.041642
+"budgets, same years",Random forest,none,3,,,0,0.044117
+"budgets, same years",EEPM,none,3,,,0,0.042599
+"budgets, same years",Linear regression,true,3,,,0,0.060876
+"budgets, same years",Kernel,true,3,,,0,0.048626
+"budgets, same years",Local linear,true,3,,,0,0.049462
+"budgets, same years",Random forest,true,3,,,0,0.045711
+"budgets, same years",EEPM,true,3,,,0,0.046749
+"budgets, same years",Linear regression,wrong,3,,,0,0.06498
+"budgets, same years",Kernel,wrong,3,,,0,0.053767
+"budgets, same years",Local linear,wrong,3,,,0,0.04928
+"budgets, same years",Random forest,wrong,3,,,0,0.05141
+"budgets, same years",EEPM,wrong,3,,,0,0.04723
+"budgets, same years",Linear regression,none,4,,,0,0.052371
+"budgets, same years",Kernel,none,4,,,0,0.039284
+"budgets, same years",Local linear,none,4,,,0,0.034606
+"budgets, same years",Random forest,none,4,,,0,0.037582
+"budgets, same years",EEPM,none,4,,,0,0.03619
+"budgets, same years",Linear regression,true,4,,,0,0.059182
+"budgets, same years",Kernel,true,4,,,0,0.046352
+"budgets, same years",Local linear,true,4,,,0,0.044359
+"budgets, same years",Random forest,true,4,,,0,0.041887
+"budgets, same years",EEPM,true,4,,,0,0.04357
+"budgets, same years",Linear regression,wrong,4,,,0,0.061096
+"budgets, same years",Kernel,wrong,4,,,0,0.049839
+"budgets, same years",Local linear,wrong,4,,,0,0.044283
+"budgets, same years",Random forest,wrong,4,,,0,0.044739
+"budgets, same years",EEPM,wrong,4,,,0,0.043016
+"budgets, same years",Linear regression,none,5,,,0,0.051298
+"budgets, same years",Kernel,none,5,,,0,0.03897
+"budgets, same years",Local linear,none,5,,,0,0.03436
+"budgets, same years",Random forest,none,5,,,0,0.038141
+"budgets, same years",EEPM,none,5,,,0,0.035693
+"budgets, same years",Linear regression,true,5,,,0,0.057237
+"budgets, same years",Kernel,true,5,,,0,0.045799
+"budgets, same years",Local linear,true,5,,,0,0.04652
+"budgets, same years",Random forest,true,5,,,0,0.041673
+"budgets, same years",EEPM,true,5,,,0,0.043241
+"budgets, same years",Linear regression,wrong,5,,,0,0.060977
+"budgets, same years",Kernel,wrong,5,,,0,0.050046
+"budgets, same years",Local linear,wrong,5,,,0,0.04561
+"budgets, same years",Random forest,wrong,5,,,0,0.046049
+"budgets, same years",EEPM,wrong,5,,,0,0.043183
+"budgets, same years",Linear regression,none,6,,,0,0.05651
+"budgets, same years",Kernel,none,6,,,0,0.047367
+"budgets, same years",Local linear,none,6,,,0,0.040094
+"budgets, same years",Random forest,none,6,,,0,0.048111
+"budgets, same years",EEPM,none,6,,,0,0.047143
+"budgets, same years",Linear regression,true,6,,,0,0.061901
+"budgets, same years",Kernel,true,6,,,0,0.053261
+"budgets, same years",Local linear,true,6,,,0,0.053284
+"budgets, same years",Random forest,true,6,,,0,0.050313
+"budgets, same years",EEPM,true,6,,,0,0.052147
+"budgets, same years",Linear regression,wrong,6,,,0,0.065565
+"budgets, same years",Kernel,wrong,6,,,0,0.054989
+"budgets, same years",Local linear,wrong,6,,,0,0.05124
+"budgets, same years",Random forest,wrong,6,,,0,0.05309
+"budgets, same years",EEPM,wrong,6,,,0,0.050818
+"budgets, same years",Linear regression,none,7,,,0,0.055723
+"budgets, same years",Kernel,none,7,,,0,0.042523
+"budgets, same years",Local linear,none,7,,,0,0.038647
+"budgets, same years",Random forest,none,7,,,0,0.040914
+"budgets, same years",EEPM,none,7,,,0,0.035732
+"budgets, same years",Linear regression,true,7,,,0,0.060809
+"budgets, same years",Kernel,true,7,,,0,0.04734
+"budgets, same years",Local linear,true,7,,,0,0.04987
+"budgets, same years",Random forest,true,7,,,0,0.043598
+"budgets, same years",EEPM,true,7,,,0,0.044291
+"budgets, same years",Linear regression,wrong,7,,,0,0.065606
+"budgets, same years",Kernel,wrong,7,,,0,0.05036
+"budgets, same years",Local linear,wrong,7,,,0,0.048046
+"budgets, same years",Random forest,wrong,7,,,0,0.046728
+"budgets, same years",EEPM,wrong,7,,,0,0.044754
+"budgets, same years",Linear regression,none,8,,,0,0.057461
+"budgets, same years",Kernel,none,8,,,0,0.04356
+"budgets, same years",Local linear,none,8,,,0,0.041354
+"budgets, same years",Random forest,none,8,,,0,0.042061
+"budgets, same years",EEPM,none,8,,,0,0.040024
+"budgets, same years",Linear regression,true,8,,,0,0.062378
+"budgets, same years",Kernel,true,8,,,0,0.049393
+"budgets, same years",Local linear,true,8,,,0,0.048163
+"budgets, same years",Random forest,true,8,,,0,0.045618
+"budgets, same years",EEPM,true,8,,,0,0.046598
+"budgets, same years",Linear regression,wrong,8,,,0,0.067911
+"budgets, same years",Kernel,wrong,8,,,0,0.056071
+"budgets, same years",Local linear,wrong,8,,,0,0.053513
+"budgets, same years",Random forest,wrong,8,,,0,0.052205
+"budgets, same years",EEPM,wrong,8,,,0,0.051488
+"budgets, same years",Linear regression,none,9,,,0,0.053856
+"budgets, same years",Kernel,none,9,,,0,0.045095
+"budgets, same years",Local linear,none,9,,,0,0.041125
+"budgets, same years",Random forest,none,9,,,0,0.043427
+"budgets, same years",EEPM,none,9,,,0,0.042114
+"budgets, same years",Linear regression,true,9,,,0,0.060865
+"budgets, same years",Kernel,true,9,,,0,0.051811
+"budgets, same years",Local linear,true,9,,,0,0.051094
+"budgets, same years",Random forest,true,9,,,0,0.047244
+"budgets, same years",EEPM,true,9,,,0,0.049645
+"budgets, same years",Linear regression,wrong,9,,,0,0.062889
+"budgets, same years",Kernel,wrong,9,,,0,0.056723
+"budgets, same years",Local linear,wrong,9,,,0,0.050065
+"budgets, same years",Random forest,wrong,9,,,0,0.051393
+"budgets, same years",EEPM,wrong,9,,,0,0.050404

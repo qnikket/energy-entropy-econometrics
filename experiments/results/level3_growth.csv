@@ -1,0 +1,226 @@
+test,method,cluster,mean_sq,n
+growth,Equal weights on all,2001,0.023038,201
+growth,Equal weights on all,2002,0.019055,201
+growth,Equal weights on all,2003,0.020336,201
+growth,Equal weights on all,2004,0.016569,203
+growth,Equal weights on all,2005,0.014174,204
+growth,Equal weights on all,2006,0.018082,208
+growth,Equal weights on all,2007,0.015789,208
+growth,Equal weights on all,2008,0.018323,208
+growth,Equal weights on all,2009,0.035013,208
+growth,Equal weights on all,2010,0.012738,209
+growth,Equal weights on all,2011,0.010665,209
+growth,Equal weights on all,2012,0.013343,209
+growth,Equal weights on all,2013,0.010669,210
+growth,Equal weights on all,2014,0.0062117,210
+growth,Equal weights on all,2015,0.03478,210
+growth,Equal weights on all,2016,0.013045,209
+growth,Equal weights on all,2017,0.0081987,209
+growth,Equal weights on all,2018,0.0064567,209
+growth,Equal weights on all,2019,0.0077402,208
+growth,Equal weights on all,2020,0.038405,208
+growth,Equal weights on all,2021,0.012314,207
+growth,Equal weights on all,2022,0.014506,207
+growth,Equal weights on all,2023,0.01076,202
+growth,Equal weights on all,2024,0.0063981,199
+growth,Equal weights on all,2025,0.0041464,197
+growth,Linear regression,2001,0.024671,201
+growth,Linear regression,2002,0.018451,201
+growth,Linear regression,2003,0.020469,201
+growth,Linear regression,2004,0.015644,203
+growth,Linear regression,2005,0.01248,204
+growth,Linear regression,2006,0.016406,208
+growth,Linear regression,2007,0.014015,208
+growth,Linear regression,2008,0.016118,208
+growth,Linear regression,2009,0.037684,208
+growth,Linear regression,2010,0.013217,209
+growth,Linear regression,2011,0.009917,209
+growth,Linear regression,2012,0.013338,209
+growth,Linear regression,2013,0.01039,210
+growth,Linear regression,2014,0.0058911,210
+growth,Linear regression,2015,0.03264,210
+growth,Linear regression,2016,0.01072,209
+growth,Linear regression,2017,0.008565,209
+growth,Linear regression,2018,0.006632,209
+growth,Linear regression,2019,0.0074269,208
+growth,Linear regression,2020,0.036349,208
+growth,Linear regression,2021,0.014577,207
+growth,Linear regression,2022,0.01443,207
+growth,Linear regression,2023,0.011375,202
+growth,Linear regression,2024,0.0058436,199
+growth,Linear regression,2025,0.0041851,197
+growth,Nearest neighbours,2001,0.023762,201
+growth,Nearest neighbours,2002,0.017794,201
+growth,Nearest neighbours,2003,0.020145,201
+growth,Nearest neighbours,2004,0.014896,203
+growth,Nearest neighbours,2005,0.011967,204
+growth,Nearest neighbours,2006,0.015488,208
+growth,Nearest neighbours,2007,0.013473,208
+growth,Nearest neighbours,2008,0.015898,208
+growth,Nearest neighbours,2009,0.040286,208
+growth,Nearest neighbours,2010,0.015677,209
+growth,Nearest neighbours,2011,0.011522,209
+growth,Nearest neighbours,2012,0.013957,209
+growth,Nearest neighbours,2013,0.010937,210
+growth,Nearest neighbours,2014,0.0059435,210
+growth,Nearest neighbours,2015,0.030875,210
+growth,Nearest neighbours,2016,0.0099286,209
+growth,Nearest neighbours,2017,0.0086061,209
+growth,Nearest neighbours,2018,0.0069053,209
+growth,Nearest neighbours,2019,0.008019,208
+growth,Nearest neighbours,2020,0.035813,208
+growth,Nearest neighbours,2021,0.017347,207
+growth,Nearest neighbours,2022,0.01485,207
+growth,Nearest neighbours,2023,0.012313,202
+growth,Nearest neighbours,2024,0.0062612,199
+growth,Nearest neighbours,2025,0.0043294,197
+growth,Kernel,2001,0.022096,201
+growth,Kernel,2002,0.018235,201
+growth,Kernel,2003,0.019544,201
+growth,Kernel,2004,0.015055,203
+growth,Kernel,2005,0.012219,204
+growth,Kernel,2006,0.016438,208
+growth,Kernel,2007,0.014237,208
+growth,Kernel,2008,0.016513,208
+growth,Kernel,2009,0.037604,208
+growth,Kernel,2010,0.013471,209
+growth,Kernel,2011,0.010395,209
+growth,Kernel,2012,0.013205,209
+growth,Kernel,2013,0.010593,210
+growth,Kernel,2014,0.0060346,210
+growth,Kernel,2015,0.033728,210
+growth,Kernel,2016,0.011315,209
+growth,Kernel,2017,0.0083975,209
+growth,Kernel,2018,0.0061221,209
+growth,Kernel,2019,0.0079443,208
+growth,Kernel,2020,0.037535,208
+growth,Kernel,2021,0.013849,207
+growth,Kernel,2022,0.014742,207
+growth,Kernel,2023,0.011434,202
+growth,Kernel,2024,0.0060188,199
+growth,Kernel,2025,0.0040367,197
+growth,Local linear,2001,0.023881,201
+growth,Local linear,2002,0.017717,201
+growth,Local linear,2003,0.019539,201
+growth,Local linear,2004,0.014192,203
+growth,Local linear,2005,0.011179,204
+growth,Local linear,2006,0.0154,208
+growth,Local linear,2007,0.013493,208
+growth,Local linear,2008,0.015073,208
+growth,Local linear,2009,0.039391,208
+growth,Local linear,2010,0.014874,209
+growth,Local linear,2011,0.0096916,209
+growth,Local linear,2012,0.013838,209
+growth,Local linear,2013,0.010375,210
+growth,Local linear,2014,0.0055733,210
+growth,Local linear,2015,0.030827,210
+growth,Local linear,2016,0.0092242,209
+growth,Local linear,2017,0.0087244,209
+growth,Local linear,2018,0.0062676,209
+growth,Local linear,2019,0.0073327,208
+growth,Local linear,2020,0.033857,208
+growth,Local linear,2021,0.017425,207
+growth,Local linear,2022,0.014047,207
+growth,Local linear,2023,0.012393,202
+growth,Local linear,2024,0.0054716,199
+growth,Local linear,2025,0.0041183,197
+growth,Gaussian process,2001,0.024782,201
+growth,Gaussian process,2002,0.016229,201
+growth,Gaussian process,2003,0.019929,201
+growth,Gaussian process,2004,0.013799,203
+growth,Gaussian process,2005,0.011393,204
+growth,Gaussian process,2006,0.014833,208
+growth,Gaussian process,2007,0.01466,208
+growth,Gaussian process,2008,0.015496,208
+growth,Gaussian process,2009,0.043635,208
+growth,Gaussian process,2010,0.018753,209
+growth,Gaussian process,2011,0.011597,209
+growth,Gaussian process,2012,0.016447,209
+growth,Gaussian process,2013,0.011749,210
+growth,Gaussian process,2014,0.006282,210
+growth,Gaussian process,2015,0.029443,210
+growth,Gaussian process,2016,0.015161,209
+growth,Gaussian process,2017,0.010362,209
+growth,Gaussian process,2018,0.0074225,209
+growth,Gaussian process,2019,0.0073847,208
+growth,Gaussian process,2020,0.033424,208
+growth,Gaussian process,2021,0.017033,207
+growth,Gaussian process,2022,0.017353,207
+growth,Gaussian process,2023,0.013043,202
+growth,Gaussian process,2024,0.0070328,199
+growth,Gaussian process,2025,0.0045832,197
+growth,Random forest,2001,0.023305,201
+growth,Random forest,2002,0.017585,201
+growth,Random forest,2003,0.019393,201
+growth,Random forest,2004,0.014436,203
+growth,Random forest,2005,0.011428,204
+growth,Random forest,2006,0.015477,208
+growth,Random forest,2007,0.013838,208
+growth,Random forest,2008,0.015544,208
+growth,Random forest,2009,0.040033,208
+growth,Random forest,2010,0.014248,209
+growth,Random forest,2011,0.011496,209
+growth,Random forest,2012,0.014258,209
+growth,Random forest,2013,0.010911,210
+growth,Random forest,2014,0.0054061,210
+growth,Random forest,2015,0.030172,210
+growth,Random forest,2016,0.010467,209
+growth,Random forest,2017,0.0090956,209
+growth,Random forest,2018,0.0062118,209
+growth,Random forest,2019,0.0079544,208
+growth,Random forest,2020,0.033953,208
+growth,Random forest,2021,0.016077,207
+growth,Random forest,2022,0.014515,207
+growth,Random forest,2023,0.012374,202
+growth,Random forest,2024,0.0060094,199
+growth,Random forest,2025,0.0042619,197
+growth,Boosting,2001,0.02188,201
+growth,Boosting,2002,0.017806,201
+growth,Boosting,2003,0.019536,201
+growth,Boosting,2004,0.014158,203
+growth,Boosting,2005,0.011609,204
+growth,Boosting,2006,0.01558,208
+growth,Boosting,2007,0.013534,208
+growth,Boosting,2008,0.015379,208
+growth,Boosting,2009,0.040131,208
+growth,Boosting,2010,0.016644,209
+growth,Boosting,2011,0.01035,209
+growth,Boosting,2012,0.012926,209
+growth,Boosting,2013,0.011042,210
+growth,Boosting,2014,0.006307,210
+growth,Boosting,2015,0.030567,210
+growth,Boosting,2016,0.010858,209
+growth,Boosting,2017,0.0088659,209
+growth,Boosting,2018,0.0056276,209
+growth,Boosting,2019,0.0080727,208
+growth,Boosting,2020,0.033099,208
+growth,Boosting,2021,0.018411,207
+growth,Boosting,2022,0.013868,207
+growth,Boosting,2023,0.01274,202
+growth,Boosting,2024,0.0063703,199
+growth,Boosting,2025,0.0043433,197
+growth,EEPM,2001,0.022722,201
+growth,EEPM,2002,0.017573,201
+growth,EEPM,2003,0.019784,201
+growth,EEPM,2004,0.014082,203
+growth,EEPM,2005,0.011849,204
+growth,EEPM,2006,0.016116,208
+growth,EEPM,2007,0.014361,208
+growth,EEPM,2008,0.015379,208
+growth,EEPM,2009,0.038575,208
+growth,EEPM,2010,0.013512,209
+growth,EEPM,2011,0.010209,209
+growth,EEPM,2012,0.01266,209
+growth,EEPM,2013,0.011023,210
+growth,EEPM,2014,0.0060625,210
+growth,EEPM,2015,0.031126,210
+growth,EEPM,2016,0.010599,209
+growth,EEPM,2017,0.0082414,209
+growth,EEPM,2018,0.0060844,209
+growth,EEPM,2019,0.0077179,208
+growth,EEPM,2020,0.033883,208
+growth,EEPM,2021,0.016417,207
+growth,EEPM,2022,0.01391,207
+growth,EEPM,2023,0.01203,202
+growth,EEPM,2024,0.0057191,199
+growth,EEPM,2025,0.0041091,197

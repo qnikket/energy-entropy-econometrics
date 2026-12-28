@@ -1,0 +1,361 @@
+test,split,method,error
+wages,0,Equal weights on all,0.51171
+wages,0,Linear regression,0.42729
+wages,0,Nearest neighbours,0.40959
+wages,0,Kernel,0.43989
+wages,0,Local linear,0.41668
+wages,0,Gaussian process,0.41258
+wages,0,Random forest,0.39579
+wages,0,Boosting,0.4106
+wages,0,EEPM,0.41303
+houses,0,Equal weights on all,0.35797
+houses,0,Linear regression,0.23269
+houses,0,Nearest neighbours,0.23784
+houses,0,Kernel,0.23513
+houses,0,Local linear,0.23265
+houses,0,Gaussian process,0.23177
+houses,0,Random forest,0.23487
+houses,0,Boosting,0.23438
+houses,0,EEPM,0.23126
+wages,1,Equal weights on all,0.5098
+wages,1,Linear regression,0.39418
+wages,1,Nearest neighbours,0.41772
+wages,1,Kernel,0.39054
+wages,1,Local linear,0.38389
+wages,1,Gaussian process,0.38395
+wages,1,Random forest,0.37154
+wages,1,Boosting,0.363
+wages,1,EEPM,0.37986
+houses,1,Equal weights on all,0.38292
+houses,1,Linear regression,0.20564
+houses,1,Nearest neighbours,0.23094
+houses,1,Kernel,0.22717
+houses,1,Local linear,0.20566
+houses,1,Gaussian process,0.20939
+houses,1,Random forest,0.22968
+houses,1,Boosting,0.20942
+houses,1,EEPM,0.21385
+wages,2,Equal weights on all,0.47372
+wages,2,Linear regression,0.41271
+wages,2,Nearest neighbours,0.41308
+wages,2,Kernel,0.40359
+wages,2,Local linear,0.40407
+wages,2,Gaussian process,0.40088
+wages,2,Random forest,0.38255
+wages,2,Boosting,0.39644
+wages,2,EEPM,0.39116
+houses,2,Equal weights on all,0.33808
+houses,2,Linear regression,0.21508
+houses,2,Nearest neighbours,0.22457
+houses,2,Kernel,0.22161
+houses,2,Local linear,0.21512
+houses,2,Gaussian process,0.2166
+houses,2,Random forest,0.22481
+houses,2,Boosting,0.22106
+houses,2,EEPM,0.2098
+wages,3,Equal weights on all,0.53491
+wages,3,Linear regression,0.41808
+wages,3,Nearest neighbours,0.41822
+wages,3,Kernel,0.43112
+wages,3,Local linear,0.40246
+wages,3,Gaussian process,0.39483
+wages,3,Random forest,0.39227
+wages,3,Boosting,0.39821
+wages,3,EEPM,0.40151
+houses,3,Equal weights on all,0.36703
+houses,3,Linear regression,0.20451
+houses,3,Nearest neighbours,0.21928
+houses,3,Kernel,0.2184
+houses,3,Local linear,0.20351
+houses,3,Gaussian process,0.20648
+houses,3,Random forest,0.21984
+houses,3,Boosting,0.21164
+houses,3,EEPM,0.20801
+wages,4,Equal weights on all,0.54651
+wages,4,Linear regression,0.41397
+wages,4,Nearest neighbours,0.44096
+wages,4,Kernel,0.4302
+wages,4,Local linear,0.40511
+wages,4,Gaussian process,0.4185
+wages,4,Random forest,0.41178
+wages,4,Boosting,0.42353
+wages,4,EEPM,0.42194
+houses,4,Equal weights on all,0.39499
+houses,4,Linear regression,0.21094
+houses,4,Nearest neighbours,0.24795
+houses,4,Kernel,0.24648
+houses,4,Local linear,0.21088
+houses,4,Gaussian process,0.2275
+houses,4,Random forest,0.23158
+houses,4,Boosting,0.22025
+houses,4,EEPM,0.22352
+wages,5,Equal weights on all,0.49787
+wages,5,Linear regression,0.37087
+wages,5,Nearest neighbours,0.40361
+wages,5,Kernel,0.3989
+wages,5,Local linear,0.36174
+wages,5,Gaussian process,0.38303
+wages,5,Random forest,0.37018
+wages,5,Boosting,0.36454
+wages,5,EEPM,0.37897
+houses,5,Equal weights on all,0.39128
+houses,5,Linear regression,0.19426
+houses,5,Nearest neighbours,0.22223
+houses,5,Kernel,0.22604
+houses,5,Local linear,0.19565
+houses,5,Gaussian process,0.20009
+houses,5,Random forest,0.21362
+houses,5,Boosting,0.19925
+houses,5,EEPM,0.21388
+wages,6,Equal weights on all,0.57373
+wages,6,Linear regression,0.42911
+wages,6,Nearest neighbours,0.44609
+wages,6,Kernel,0.44832
+wages,6,Local linear,0.41542
+wages,6,Gaussian process,0.4035
+wages,6,Random forest,0.41398
+wages,6,Boosting,0.41392
+wages,6,EEPM,0.42979
+houses,6,Equal weights on all,0.36502
+houses,6,Linear regression,0.19951
+houses,6,Nearest neighbours,0.21481
+houses,6,Kernel,0.20284
+houses,6,Local linear,0.19945
+houses,6,Gaussian process,0.1978
+houses,6,Random forest,0.21434
+houses,6,Boosting,0.20603
+houses,6,EEPM,0.19944
+wages,7,Equal weights on all,0.49735
+wages,7,Linear regression,0.39126
+wages,7,Nearest neighbours,0.40184
+wages,7,Kernel,0.3851
+wages,7,Local linear,0.38131
+wages,7,Gaussian process,0.3885
+wages,7,Random forest,0.37127
+wages,7,Boosting,0.38567
+wages,7,EEPM,0.37105
+houses,7,Equal weights on all,0.39143
+houses,7,Linear regression,0.22337
+houses,7,Nearest neighbours,0.2427
+houses,7,Kernel,0.23706
+houses,7,Local linear,0.2233
+houses,7,Gaussian process,0.22429
+houses,7,Random forest,0.23798
+houses,7,Boosting,0.22254
+houses,7,EEPM,0.22997
+wages,8,Equal weights on all,0.51777
+wages,8,Linear regression,0.42836
+wages,8,Nearest neighbours,0.40763
+wages,8,Kernel,0.42969
+wages,8,Local linear,0.4191
+wages,8,Gaussian process,0.43553
+wages,8,Random forest,0.41744
+wages,8,Boosting,0.40844
+wages,8,EEPM,0.4139
+houses,8,Equal weights on all,0.38621
+houses,8,Linear regression,0.222
+houses,8,Nearest neighbours,0.23647
+houses,8,Kernel,0.24067
+houses,8,Local linear,0.22593
+houses,8,Gaussian process,0.22882
+houses,8,Random forest,0.22698
+houses,8,Boosting,0.21912
+houses,8,EEPM,0.23367
+wages,9,Equal weights on all,0.55705
+wages,9,Linear regression,0.44948
+wages,9,Nearest neighbours,0.44635
+wages,9,Kernel,0.44207
+wages,9,Local linear,0.43775
+wages,9,Gaussian process,0.44404
+wages,9,Random forest,0.44434
+wages,9,Boosting,0.43779
+wages,9,EEPM,0.43892
+houses,9,Equal weights on all,0.37851
+houses,9,Linear regression,0.21418
+houses,9,Nearest neighbours,0.2392
+houses,9,Kernel,0.23833
+houses,9,Local linear,0.21415
+houses,9,Gaussian process,0.21359
+houses,9,Random forest,0.22859
+houses,9,Boosting,0.21987
+houses,9,EEPM,0.22503
+wages,10,Equal weights on all,0.52198
+wages,10,Linear regression,0.39743
+wages,10,Nearest neighbours,0.37139
+wages,10,Kernel,0.41072
+wages,10,Local linear,0.38389
+wages,10,Gaussian process,0.37349
+wages,10,Random forest,0.39216
+wages,10,Boosting,0.38788
+wages,10,EEPM,0.38825
+houses,10,Equal weights on all,0.3642
+houses,10,Linear regression,0.22103
+houses,10,Nearest neighbours,0.2374
+houses,10,Kernel,0.2275
+houses,10,Local linear,0.22034
+houses,10,Gaussian process,0.22218
+houses,10,Random forest,0.22266
+houses,10,Boosting,0.2271
+houses,10,EEPM,0.22137
+wages,11,Equal weights on all,0.51021
+wages,11,Linear regression,0.39007
+wages,11,Nearest neighbours,0.42481
+wages,11,Kernel,0.41948
+wages,11,Local linear,0.38198
+wages,11,Gaussian process,0.37307
+wages,11,Random forest,0.3888
+wages,11,Boosting,0.38269
+wages,11,EEPM,0.38469
+houses,11,Equal weights on all,0.39932
+houses,11,Linear regression,0.22111
+houses,11,Nearest neighbours,0.22785
+houses,11,Kernel,0.2249
+houses,11,Local linear,0.22015
+houses,11,Gaussian process,0.22122
+houses,11,Random forest,0.2296
+houses,11,Boosting,0.21974
+houses,11,EEPM,0.22587
+wages,12,Equal weights on all,0.4872
+wages,12,Linear regression,0.41197
+wages,12,Nearest neighbours,0.4272
+wages,12,Kernel,0.42846
+wages,12,Local linear,0.40691
+wages,12,Gaussian process,0.39886
+wages,12,Random forest,0.38952
+wages,12,Boosting,0.39325
+wages,12,EEPM,0.40664
+houses,12,Equal weights on all,0.35092
+houses,12,Linear regression,0.21523
+houses,12,Nearest neighbours,0.24395
+houses,12,Kernel,0.2386
+houses,12,Local linear,0.23769
+houses,12,Gaussian process,0.22412
+houses,12,Random forest,0.2234
+houses,12,Boosting,0.21392
+houses,12,EEPM,0.22689
+wages,13,Equal weights on all,0.54461
+wages,13,Linear regression,0.4188
+wages,13,Nearest neighbours,0.43296
+wages,13,Kernel,0.43173
+wages,13,Local linear,0.4037
+wages,13,Gaussian process,0.40449
+wages,13,Random forest,0.40138
+wages,13,Boosting,0.40804
+wages,13,EEPM,0.41607
+houses,13,Equal weights on all,0.3559
+houses,13,Linear regression,0.20362
+houses,13,Nearest neighbours,0.21929
+houses,13,Kernel,0.21433
+houses,13,Local linear,0.20356
+houses,13,Gaussian process,0.20457
+houses,13,Random forest,0.21917
+houses,13,Boosting,0.21681
+houses,13,EEPM,0.20897
+wages,14,Equal weights on all,0.50104
+wages,14,Linear regression,0.40225
+wages,14,Nearest neighbours,0.40972
+wages,14,Kernel,0.41219
+wages,14,Local linear,0.39759
+wages,14,Gaussian process,0.39327
+wages,14,Random forest,0.40269
+wages,14,Boosting,0.405
+wages,14,EEPM,0.3979
+houses,14,Equal weights on all,0.37026
+houses,14,Linear regression,0.22753
+houses,14,Nearest neighbours,0.2263
+houses,14,Kernel,0.23308
+houses,14,Local linear,0.2275
+houses,14,Gaussian process,0.22876
+houses,14,Random forest,0.24305
+houses,14,Boosting,0.2339
+houses,14,EEPM,0.22618
+wages,15,Equal weights on all,0.5415
+wages,15,Linear regression,0.45052
+wages,15,Nearest neighbours,0.44058
+wages,15,Kernel,0.44347
+wages,15,Local linear,0.43494
+wages,15,Gaussian process,0.43292
+wages,15,Random forest,0.42093
+wages,15,Boosting,0.43306
+wages,15,EEPM,0.43491
+houses,15,Equal weights on all,0.36461
+houses,15,Linear regression,0.21149
+houses,15,Nearest neighbours,0.21368
+houses,15,Kernel,0.22093
+houses,15,Local linear,0.20984
+houses,15,Gaussian process,0.21793
+houses,15,Random forest,0.21976
+houses,15,Boosting,0.21549
+houses,15,EEPM,0.21459
+wages,16,Equal weights on all,0.51453
+wages,16,Linear regression,0.39776
+wages,16,Nearest neighbours,0.42477
+wages,16,Kernel,0.43396
+wages,16,Local linear,0.39344
+wages,16,Gaussian process,0.38902
+wages,16,Random forest,0.39707
+wages,16,Boosting,0.40394
+wages,16,EEPM,0.39846
+houses,16,Equal weights on all,0.39794
+houses,16,Linear regression,0.22401
+houses,16,Nearest neighbours,0.2489
+houses,16,Kernel,0.24921
+houses,16,Local linear,0.22489
+houses,16,Gaussian process,0.23119
+houses,16,Random forest,0.24058
+houses,16,Boosting,0.23123
+houses,16,EEPM,0.23917
+wages,17,Equal weights on all,0.54123
+wages,17,Linear regression,0.40003
+wages,17,Nearest neighbours,0.39017
+wages,17,Kernel,0.40695
+wages,17,Local linear,0.38295
+wages,17,Gaussian process,0.36322
+wages,17,Random forest,0.36973
+wages,17,Boosting,0.37156
+wages,17,EEPM,0.39253
+houses,17,Equal weights on all,0.36105
+houses,17,Linear regression,0.18949
+houses,17,Nearest neighbours,0.20905
+houses,17,Kernel,0.20037
+houses,17,Local linear,0.18857
+houses,17,Gaussian process,0.19133
+houses,17,Random forest,0.19621
+houses,17,Boosting,0.19225
+houses,17,EEPM,0.19226
+wages,18,Equal weights on all,0.56708
+wages,18,Linear regression,0.44576
+wages,18,Nearest neighbours,0.44078
+wages,18,Kernel,0.45586
+wages,18,Local linear,0.4445
+wages,18,Gaussian process,0.43974
+wages,18,Random forest,0.42391
+wages,18,Boosting,0.42767
+wages,18,EEPM,0.44716
+houses,18,Equal weights on all,0.3808
+houses,18,Linear regression,0.21287
+houses,18,Nearest neighbours,0.2398
+houses,18,Kernel,0.23637
+houses,18,Local linear,0.21602
+houses,18,Gaussian process,0.21459
+houses,18,Random forest,0.22902
+houses,18,Boosting,0.22406
+houses,18,EEPM,0.21888
+wages,19,Equal weights on all,0.53901
+wages,19,Linear regression,0.3857
+wages,19,Nearest neighbours,0.38965
+wages,19,Kernel,0.40444
+wages,19,Local linear,0.3658
+wages,19,Gaussian process,0.36342
+wages,19,Random forest,0.37177
+wages,19,Boosting,0.37489
+wages,19,EEPM,0.37832
+houses,19,Equal weights on all,0.33956
+houses,19,Linear regression,0.22199
+houses,19,Nearest neighbours,0.24678
+houses,19,Kernel,0.23216
+houses,19,Local linear,0.2223
+houses,19,Gaussian process,0.22515
+houses,19,Random forest,0.2347
+houses,19,Boosting,0.22901
+houses,19,EEPM,0.22215

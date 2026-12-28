@@ -1,0 +1,201 @@
+test,split,method,excess
+visits,0,Equal weight on every state,8.7954
+visits,0,Equal weight on every person,8.854
+visits,0,"Kernel, ignores counts",2.0184
+visits,0,"Kernel, uses counts",1.532
+visits,0,"Local linear, ignores counts",2.1915
+visits,0,"Local linear, uses counts",1.6195
+visits,0,"EEPM, ignores counts",2.2024
+visits,0,"EEPM, ignores counts, entropy toward counts",1.989
+visits,0,"EEPM, uses counts",1.6418
+visits,0,"EEPM, uses counts, entropy toward equal",1.6418
+visits,1,Equal weight on every state,9.0304
+visits,1,Equal weight on every person,8.9353
+visits,1,"Kernel, ignores counts",1.117
+visits,1,"Kernel, uses counts",1.2428
+visits,1,"Local linear, ignores counts",0.90272
+visits,1,"Local linear, uses counts",0.86008
+visits,1,"EEPM, ignores counts",1.2536
+visits,1,"EEPM, ignores counts, entropy toward counts",1.2997
+visits,1,"EEPM, uses counts",1.1006
+visits,1,"EEPM, uses counts, entropy toward equal",1.1006
+visits,2,Equal weight on every state,9.6355
+visits,2,Equal weight on every person,9.3487
+visits,2,"Kernel, ignores counts",2.462
+visits,2,"Kernel, uses counts",1.33
+visits,2,"Local linear, ignores counts",3.0006
+visits,2,"Local linear, uses counts",1.2384
+visits,2,"EEPM, ignores counts",2.9409
+visits,2,"EEPM, ignores counts, entropy toward counts",1.6883
+visits,2,"EEPM, uses counts",0.87216
+visits,2,"EEPM, uses counts, entropy toward equal",0.87216
+visits,3,Equal weight on every state,9.3246
+visits,3,Equal weight on every person,9.1757
+visits,3,"Kernel, ignores counts",2.7369
+visits,3,"Kernel, uses counts",1.0086
+visits,3,"Local linear, ignores counts",3.0117
+visits,3,"Local linear, uses counts",1.2087
+visits,3,"EEPM, ignores counts",2.692
+visits,3,"EEPM, ignores counts, entropy toward counts",2.264
+visits,3,"EEPM, uses counts",0.61156
+visits,3,"EEPM, uses counts, entropy toward equal",0.61156
+visits,4,Equal weight on every state,9.1597
+visits,4,Equal weight on every person,9.2124
+visits,4,"Kernel, ignores counts",1.5475
+visits,4,"Kernel, uses counts",0.9946
+visits,4,"Local linear, ignores counts",1.458
+visits,4,"Local linear, uses counts",0.90343
+visits,4,"EEPM, ignores counts",1.4813
+visits,4,"EEPM, ignores counts, entropy toward counts",1.5233
+visits,4,"EEPM, uses counts",0.83598
+visits,4,"EEPM, uses counts, entropy toward equal",0.83598
+visits,5,Equal weight on every state,9.2189
+visits,5,Equal weight on every person,9.1093
+visits,5,"Kernel, ignores counts",1.4926
+visits,5,"Kernel, uses counts",1.0802
+visits,5,"Local linear, ignores counts",2.9809
+visits,5,"Local linear, uses counts",1.0271
+visits,5,"EEPM, ignores counts",1.1928
+visits,5,"EEPM, ignores counts, entropy toward counts",1.8638
+visits,5,"EEPM, uses counts",1.3227
+visits,5,"EEPM, uses counts, entropy toward equal",1.3227
+visits,6,Equal weight on every state,9.1883
+visits,6,Equal weight on every person,9.231
+visits,6,"Kernel, ignores counts",2.156
+visits,6,"Kernel, uses counts",1.7495
+visits,6,"Local linear, ignores counts",1.8065
+visits,6,"Local linear, uses counts",1.3399
+visits,6,"EEPM, ignores counts",1.6494
+visits,6,"EEPM, ignores counts, entropy toward counts",2.0962
+visits,6,"EEPM, uses counts",1.0262
+visits,6,"EEPM, uses counts, entropy toward equal",1.0262
+visits,7,Equal weight on every state,9.4992
+visits,7,Equal weight on every person,9.4069
+visits,7,"Kernel, ignores counts",1.8685
+visits,7,"Kernel, uses counts",1.508
+visits,7,"Local linear, ignores counts",1.38
+visits,7,"Local linear, uses counts",0.91835
+visits,7,"EEPM, ignores counts",1.2848
+visits,7,"EEPM, ignores counts, entropy toward counts",0.93731
+visits,7,"EEPM, uses counts",1.0459
+visits,7,"EEPM, uses counts, entropy toward equal",1.0651
+visits,8,Equal weight on every state,9.3128
+visits,8,Equal weight on every person,9.0404
+visits,8,"Kernel, ignores counts",1.7498
+visits,8,"Kernel, uses counts",1.2117
+visits,8,"Local linear, ignores counts",2.3755
+visits,8,"Local linear, uses counts",1.1549
+visits,8,"EEPM, ignores counts",1.5828
+visits,8,"EEPM, ignores counts, entropy toward counts",1.5105
+visits,8,"EEPM, uses counts",0.98268
+visits,8,"EEPM, uses counts, entropy toward equal",0.98268
+visits,9,Equal weight on every state,8.9391
+visits,9,Equal weight on every person,9.01
+visits,9,"Kernel, ignores counts",1.429
+visits,9,"Kernel, uses counts",1.3305
+visits,9,"Local linear, ignores counts",1.3676
+visits,9,"Local linear, uses counts",1.1887
+visits,9,"EEPM, ignores counts",1.8482
+visits,9,"EEPM, ignores counts, entropy toward counts",1.6381
+visits,9,"EEPM, uses counts",1.1635
+visits,9,"EEPM, uses counts, entropy toward equal",1.1534
+visits,10,Equal weight on every state,9.5621
+visits,10,Equal weight on every person,9.4239
+visits,10,"Kernel, ignores counts",1.8362
+visits,10,"Kernel, uses counts",2.1574
+visits,10,"Local linear, ignores counts",1.1941
+visits,10,"Local linear, uses counts",1.432
+visits,10,"EEPM, ignores counts",1.4795
+visits,10,"EEPM, ignores counts, entropy toward counts",1.4795
+visits,10,"EEPM, uses counts",2.3578
+visits,10,"EEPM, uses counts, entropy toward equal",1.37
+visits,11,Equal weight on every state,9.6756
+visits,11,Equal weight on every person,8.997
+visits,11,"Kernel, ignores counts",1.7283
+visits,11,"Kernel, uses counts",0.86084
+visits,11,"Local linear, ignores counts",2.451
+visits,11,"Local linear, uses counts",0.54374
+visits,11,"EEPM, ignores counts",2.0784
+visits,11,"EEPM, ignores counts, entropy toward counts",0.7718
+visits,11,"EEPM, uses counts",0.61288
+visits,11,"EEPM, uses counts, entropy toward equal",0.61288
+visits,12,Equal weight on every state,9.2785
+visits,12,Equal weight on every person,8.9877
+visits,12,"Kernel, ignores counts",2.1059
+visits,12,"Kernel, uses counts",1.2036
+visits,12,"Local linear, ignores counts",2.3327
+visits,12,"Local linear, uses counts",0.67966
+visits,12,"EEPM, ignores counts",1.5654
+visits,12,"EEPM, ignores counts, entropy toward counts",1.4089
+visits,12,"EEPM, uses counts",0.79781
+visits,12,"EEPM, uses counts, entropy toward equal",0.79781
+visits,13,Equal weight on every state,9.2779
+visits,13,Equal weight on every person,9.4441
+visits,13,"Kernel, ignores counts",2.8287
+visits,13,"Kernel, uses counts",1.4919
+visits,13,"Local linear, ignores counts",2.6898
+visits,13,"Local linear, uses counts",1.5301
+visits,13,"EEPM, ignores counts",2.0325
+visits,13,"EEPM, ignores counts, entropy toward counts",2.5832
+visits,13,"EEPM, uses counts",1.1249
+visits,13,"EEPM, uses counts, entropy toward equal",1.1249
+visits,14,Equal weight on every state,9.3041
+visits,14,Equal weight on every person,9.2593
+visits,14,"Kernel, ignores counts",1.8961
+visits,14,"Kernel, uses counts",1.48
+visits,14,"Local linear, ignores counts",1.1734
+visits,14,"Local linear, uses counts",0.86159
+visits,14,"EEPM, ignores counts",1.2997
+visits,14,"EEPM, ignores counts, entropy toward counts",1.2997
+visits,14,"EEPM, uses counts",1.033
+visits,14,"EEPM, uses counts, entropy toward equal",1.109
+visits,15,Equal weight on every state,9.0555
+visits,15,Equal weight on every person,9.0787
+visits,15,"Kernel, ignores counts",1.1684
+visits,15,"Kernel, uses counts",1.0236
+visits,15,"Local linear, ignores counts",0.79871
+visits,15,"Local linear, uses counts",0.60507
+visits,15,"EEPM, ignores counts",1.1801
+visits,15,"EEPM, ignores counts, entropy toward counts",1.1072
+visits,15,"EEPM, uses counts",0.53813
+visits,15,"EEPM, uses counts, entropy toward equal",0.53813
+visits,16,Equal weight on every state,9.2136
+visits,16,Equal weight on every person,9.1689
+visits,16,"Kernel, ignores counts",3.3123
+visits,16,"Kernel, uses counts",1.604
+visits,16,"Local linear, ignores counts",3.4392
+visits,16,"Local linear, uses counts",0.87278
+visits,16,"EEPM, ignores counts",2.4164
+visits,16,"EEPM, ignores counts, entropy toward counts",2.2743
+visits,16,"EEPM, uses counts",0.76438
+visits,16,"EEPM, uses counts, entropy toward equal",0.76438
+visits,17,Equal weight on every state,9.6434
+visits,17,Equal weight on every person,9.4117
+visits,17,"Kernel, ignores counts",3.4686
+visits,17,"Kernel, uses counts",0.91197
+visits,17,"Local linear, ignores counts",4.0051
+visits,17,"Local linear, uses counts",1.1333
+visits,17,"EEPM, ignores counts",3.3181
+visits,17,"EEPM, ignores counts, entropy toward counts",3.3181
+visits,17,"EEPM, uses counts",0.99073
+visits,17,"EEPM, uses counts, entropy toward equal",0.99073
+visits,18,Equal weight on every state,9.62
+visits,18,Equal weight on every person,9.3578
+visits,18,"Kernel, ignores counts",2.2382
+visits,18,"Kernel, uses counts",1.5887
+visits,18,"Local linear, ignores counts",2.7311
+visits,18,"Local linear, uses counts",1.6114
+visits,18,"EEPM, ignores counts",1.891
+visits,18,"EEPM, ignores counts, entropy toward counts",1.7968
+visits,18,"EEPM, uses counts",1.9411
+visits,18,"EEPM, uses counts, entropy toward equal",1.9411
+visits,19,Equal weight on every state,9.5466
+visits,19,Equal weight on every person,9.2584
+visits,19,"Kernel, ignores counts",3.0362
+visits,19,"Kernel, uses counts",1.7544
+visits,19,"Local linear, ignores counts",2.4749
+visits,19,"Local linear, uses counts",1.0747
+visits,19,"EEPM, ignores counts",2.7002
+visits,19,"EEPM, ignores counts, entropy toward counts",1.8182
+visits,19,"EEPM, uses counts",0.86321
+visits,19,"EEPM, uses counts, entropy toward equal",0.86321
