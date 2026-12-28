@@ -85,7 +85,7 @@ Every quantity carries one of three labels, and the software will print the labe
 | **Gives** | Covariate differences, whether the query is inside the data, maximum weight under exact balance, exact ties | Relative frequencies in the sample. If visits are independent, also the total frequency of unseen states | A distance, a tolerance and the capacities it implies, a point estimate, a probability |
 | **Does not give** | Any probability, or any bound on $f(x)$ | The frequency of a particular unseen state, or a causal effect | Certainty |
 
-**Structure alone cannot recover a probability.** Let $Y\in\{0,1\}$ with $P(Y=1)=p$. A method that ignores repetition sees only the set of distinct outcomes. Once both have appeared, it returns the same answer for every $p$. For discrete data, counts are necessary.
+**Structure alone cannot recover a probability.** Let $Y\in\lbrace 0,1\rbrace$ with $P(Y=1)=p$. A method that ignores repetition sees only the set of distinct outcomes. Once both have appeared, it returns the same answer for every $p$. For discrete data, counts are necessary.
 
 **Low energy does not mean frequent, even in physics.** An isolated one-dimensional oscillator spends the most time at its turning points, where potential energy is *highest*. This is energy reasoning working correctly, not failing. For a system at fixed total energy $E$ with $f$ quadratic momentum terms and equal weight on the energy shell, the frequency of position $q$ is proportional to $(E-V(q))^{f/2-1}$. It rises with potential energy for $f=1$, is flat for $f=2$, falls for $f\ge3$, and approaches the Gibbs rule as $f$ grows. "Low energy means high frequency" is a large-reservoir result, and a data set has to earn it.
 
@@ -215,7 +215,7 @@ When every column is discrete, no program can tell a copied row from an independ
 
 Two cautions. Persistence in the *path of states* does not reduce $c_i$ when outcome noise is independent, though it does reduce the information in visit frequencies. And a trajectory that rarely crosses between regions gives a misleading effective count, so the software will report crossings and refuse below a minimum.
 
-**Optional reference.** A term $\eta\,D_{\mathrm{KL}}(w\Vert m)$ is available with $\eta=0$ by default. Using it requires naming $m$: visit counts, configuration counts from a model, or uniform. Uniform on states assumes A2 and prints a notice. Uniform on rows is a visit-count reference and is labelled as one. Any $\eta>0$ gives every observation with positive reference mass a positive weight, however far away, so the exact zeros of section 4.3 are lost.
+**Optional reference.** A term $\eta D_{\mathrm{KL}}(w\Vert m)$ is available with $\eta=0$ by default. Using it requires naming $m$: visit counts, configuration counts from a model, or uniform. Uniform on states assumes A2 and prints a notice. Uniform on rows is a visit-count reference and is labelled as one. Any $\eta\gt 0$ gives every observation with positive reference mass a positive weight, however far away, so the exact zeros of section 4.3 are lost.
 
 ### 4.5 Energy leads, data correct
 
@@ -278,7 +278,7 @@ T2 needs care with dependent visits. In a check on a chain whose true long-run l
 | A.3 | Two uncoupled oscillators of equal frequency and equal energies trace a line or a circle depending on phase, so energy does not fix joint visit frequencies | Proved; textbook |
 | A.4 | Energies do not determine frequencies unless transition rates are tied to them by detailed balance. Three states can even share equal energies and equal frequencies while carrying a steady circulating current | Proved |
 | A.5 | A small part of a large system shows Gibbs statistics. Equal weight on the joint shell is sufficient but not necessary, since almost every joint state gives the same answer | Known (Goldstein, Lebowitz, Tumulka and Zanghì 2006). Needs a large reservoir, which a few hundred survey rows are not |
-| A.6 | For a fixed number of states $k$, the log-probability of seeing frequencies $w$ in $N$ independent draws from $m$ is $-N\,D_{\mathrm{KL}}(w\Vert m)+O(k\log N)$ | Known (method of types). Supports an entropy term on states, not on one weight per row |
+| A.6 | For a fixed number of states $k$, the log-probability of seeing frequencies $w$ in $N$ independent draws from $m$ is $-N D_{\mathrm{KL}}(w\Vert m)+O(k\log N)$ | Known (method of types). Supports an entropy term on states, not on one weight per row |
 
 ### B. Pattern matching
 
@@ -525,11 +525,11 @@ Stata is not available in the development environment. Stata tests will be writt
 
 **C.2.** Write $b=\sum_iw_i(X_i-x)$. The bias is $g^\top b+\sum_iw_ir_i$ with $\lvert r_i\rvert\le\delta_i$, which is at most $G\Vert b\Vert+\sum_iw_i\delta_i$. Equality holds at $g=Gb/\Vert b\Vert$ and $r_i=\delta_i$.
 
-**C.3.** With $v_i=\sigma_i^2/c_i$, the first-order conditions are $v_iw_i+Bs_i=\kappa$ where $w_i>0$ and $Bs_i\ge\kappa$ where $w_i=0$. Multiplying by $w_i$ and summing, with $\sum_iw_is_i=B$, gives $\kappa=B^2+\sum_iv_iw_i^2$.
+**C.3.** With $v_i=\sigma_i^2/c_i$, the first-order conditions are $v_iw_i+Bs_i=\kappa$ where $w_i\gt 0$ and $Bs_i\ge\kappa$ where $w_i=0$. Multiplying by $w_i$ and summing, with $\sum_iw_is_i=B$, gives $\kappa=B^2+\sum_iv_iw_i^2$.
 
 **Epanechnikov form.** Put $z=X_i-x$, $\delta_i=\tfrac M2\Vert z\Vert^2$ and $a=Gu/M$. Completing the square, $\kappa-Bs_i=\tfrac{BM}2\big(h^2-\Vert z+a\Vert^2\big)$ with $h^2=2\kappa/(BM)+\Vert a\Vert^2$.
 
-**The pull toward evidence.** Let $a_i=c_i/\sigma_i^2$, $S=\sum_ia_i$ and $m^*_i=a_i/S$. Then $\sum_iw_i^2/a_i=\tfrac1S\big(1+\sum_i(w_i-m^*_i)^2/m^*_i\big)$, which is smallest at $w=m^*$.
+**The pull toward evidence.** Let $a_i=c_i/\sigma_i^2$, $S=\sum_ia_i$ and $m^{\ast}_i=a_i/S$. Then $\sum_iw_i^2/a_i=\tfrac1S\big(1+\sum_i(w_i-m^{\ast}_i)^2/m^{\ast}_i\big)$, which is smallest at $w=m^{\ast}$.
 
 ---
 
