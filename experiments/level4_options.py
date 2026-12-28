@@ -14,6 +14,7 @@ import warnings
 
 import cvxpy as cp
 from scipy.optimize import brentq
+from scipy.special import logsumexp
 from scipy.stats import gaussian_kde, norm
 
 warnings.filterwarnings("ignore")
@@ -83,12 +84,69 @@ def payoff(F, D, K, call):
     return D * np.where(call[:, None], np.maximum(ends - K[:, None], 0), np.maximum(K[:, None] - ends, 0))
 
 
+LAST = {}  # lower bound on the objective of the last entropy solve, proved by duality
+
+
+def nearest_in_entropy(m, A, price, half, limit=100.0, tol=1e-9):
+    """Minimize sum q log(q / m) + limit * (total miss, in half spreads) over distributions that price the forward.
+
+    Solved through its dual, which has two multipliers per option (price too low, price too high)
+    and one for the forward: Newton steps with a logarithmic barrier. General solvers can stop
+    early here, because the reference may hold weights as small as 1e-15.
+    """
+    n, logm = len(price), np.log(m)
+    G = (A - price[:, None]) / half[:, None]
+    B = np.vstack([G, -G, (np.exp(X) - 1)[None]])
+    cost = np.r_[np.ones(2 * n), 0.0]
+    t, barrier = np.r_[np.ones(2 * n), 0.0], 1.0
+
+    def tilt(t):
+        e = logm + B.T @ t
+        total = logsumexp(e)
+        return np.exp(e - total), total
+
+    def value(t):
+        u = t[:-1]
+        if np.any(u <= 0) or np.any(u >= limit):
+            return np.inf
+        return tilt(t)[1] + cost @ t - barrier * np.sum(np.log(u) + np.log(limit - u))
+
+    while True:
+        for _ in range(60):
+            q, u = tilt(t)[0], t[:-1]
+            mean = B @ q
+            g = mean + cost
+            g[:-1] += barrier / (limit - u) - barrier / u
+            H = (B * q) @ B.T - np.outer(mean, mean)
+            H[np.arange(2 * n), np.arange(2 * n)] += barrier / u**2 + barrier / (limit - u) ** 2
+            scale = 1 / np.sqrt(np.diag(H) + 1e-300)
+            step = -scale * np.linalg.lstsq(H * scale[:, None] * scale, scale * g, rcond=1e-15)[0]
+            drop = -g @ step
+            if drop < 1e-12:
+                break
+            du = step[:-1]
+            room = np.where(du < 0, -u / np.minimum(du, -1e-300), (limit - u) / np.maximum(du, 1e-300))
+            size, now = min(1.0, 0.99 * room.min()), value(t)
+            while value(t + size * step) > now - 1e-4 * size * drop + 1e-13 * (1 + abs(now)) and size > 1e-12:
+                size /= 2
+            t = t + size * step
+        if barrier * 4 * n < tol:
+            break
+        barrier /= 5
+    q, total = tilt(t)
+    LAST["bound"] = -(total + cost @ t)
+    reached = np.sum(q * (B.T @ t - total)) + limit * np.maximum(abs(A @ q - price) / half - 1, 0).sum()
+    if reached - LAST["bound"] > 1e-6 * (1 + abs(reached)) or abs(np.exp(X) @ q - 1) > 1e-7:
+        raise RuntimeError(f"entropy solve is off by up to {reached - LAST['bound']:.1e}")
+    return q
+
+
 def constrained(kind, m, F, A, price, half):
     """The distribution nearest to m that prices the forward exactly and the options within half the spread."""
-    q = cp.Variable(len(X), nonneg=True)
     if kind == "entropy":
-        goal = cp.sum(cp.rel_entr(q, m))
-    elif kind == "quadratic":
+        return nearest_in_entropy(m, A, price, half)
+    q = cp.Variable(len(X), nonneg=True)
+    if kind == "quadratic":
         goal = cp.sum_squares(cp.multiply(q - m, 1 / np.sqrt(m)))
     else:
         goal = cp.sum_squares(1e3 * cp.diff(q, 2))
