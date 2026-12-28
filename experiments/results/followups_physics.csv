@@ -1,0 +1,10 @@
+part,check,case,method,value,unit
+physics,beyond the data,mercury,"Straight line, no law",419.57,%
+physics,beyond the data,mercury,Least squares on the law's input,8.1475,%
+physics,beyond the data,water,"Straight line, no law",1.2884,%
+physics,beyond the data,water,Least squares on the law's input,1.1557,%
+physics,beyond the data,cars,"Straight line, no law",40.149,%
+physics,beyond the data,"enzyme, treated","Straight line, no law",303.89,%
+physics,beyond the data,"enzyme, treated","Local linear in log concentration, no law",8.0981,%
+physics,beyond the data,"enzyme, untreated","Straight line, no law",219.31,%
+physics,beyond the data,"enzyme, untreated","Local linear in log concentration, no law",5.9688,%

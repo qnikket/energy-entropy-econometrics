@@ -1,0 +1,91 @@
+part,check,case,method,value,unit
+options,as registered,"S&P 500, April 2013","entropy, equal weights",14.526,% of price
+options,as registered,"S&P 500, April 2013","quadratic, equal weights",73.877,% of price
+options,as registered,"S&P 500, April 2013","entropy, past returns",17.366,% of price
+options,as registered,"S&P 500, April 2013","quadratic, past returns",18.835,% of price
+options,as registered,"S&P 500, April 2013",local linear on log prices,24.946,% of price
+options,as registered,"S&P 500, June 2013","entropy, equal weights",21.962,% of price
+options,as registered,"S&P 500, June 2013","quadratic, equal weights",61.217,% of price
+options,as registered,"S&P 500, June 2013","entropy, past returns",41.382,% of price
+options,as registered,"S&P 500, June 2013","quadratic, past returns",27.238,% of price
+options,as registered,"S&P 500, June 2013",local linear on log prices,25.556,% of price
+options,as registered,"Crude oil, October 2012","entropy, equal weights",39.713,% of price
+options,as registered,"Crude oil, October 2012","quadratic, equal weights",62.612,% of price
+options,as registered,"Crude oil, October 2012","entropy, past returns",35.465,% of price
+options,as registered,"Crude oil, October 2012","quadratic, past returns",44.736,% of price
+options,as registered,"Crude oil, October 2012",local linear on log prices,28.823,% of price
+options,window 4%,"S&P 500, April 2013","entropy, equal weights",19.434,% of price
+options,window 4%,"S&P 500, April 2013","quadratic, equal weights",73.03,% of price
+options,window 4%,"S&P 500, April 2013","entropy, past returns",20.434,% of price
+options,window 4%,"S&P 500, April 2013","quadratic, past returns",17.125,% of price
+options,window 4%,"S&P 500, April 2013",local linear on log prices,32.253,% of price
+options,window 4%,"S&P 500, June 2013","entropy, equal weights",34.479,% of price
+options,window 4%,"S&P 500, June 2013","quadratic, equal weights",59.912,% of price
+options,window 4%,"S&P 500, June 2013","entropy, past returns",44.653,% of price
+options,window 4%,"S&P 500, June 2013","quadratic, past returns",32.549,% of price
+options,window 4%,"S&P 500, June 2013",local linear on log prices,31.231,% of price
+options,window 4%,"Crude oil, October 2012","entropy, equal weights",38.576,% of price
+options,window 4%,"Crude oil, October 2012","quadratic, equal weights",61.721,% of price
+options,window 4%,"Crude oil, October 2012","entropy, past returns",33.217,% of price
+options,window 4%,"Crude oil, October 2012","quadratic, past returns",43.063,% of price
+options,window 4%,"Crude oil, October 2012",local linear on log prices,24.05,% of price
+options,window 7.5%,"S&P 500, April 2013","entropy, equal weights",15.585,% of price
+options,window 7.5%,"S&P 500, April 2013","quadratic, equal weights",74.045,% of price
+options,window 7.5%,"S&P 500, April 2013","entropy, past returns",18.241,% of price
+options,window 7.5%,"S&P 500, April 2013","quadratic, past returns",23.399,% of price
+options,window 7.5%,"S&P 500, April 2013",local linear on log prices,23.186,% of price
+options,window 7.5%,"S&P 500, June 2013","entropy, equal weights",8.5406,% of price
+options,window 7.5%,"S&P 500, June 2013","quadratic, equal weights",65.202,% of price
+options,window 7.5%,"S&P 500, June 2013","entropy, past returns",35.904,% of price
+options,window 7.5%,"S&P 500, June 2013","quadratic, past returns",22.746,% of price
+options,window 7.5%,"S&P 500, June 2013",local linear on log prices,23.804,% of price
+options,window 7.5%,"Crude oil, October 2012","entropy, equal weights",42.937,% of price
+options,window 7.5%,"Crude oil, October 2012","quadratic, equal weights",63.556,% of price
+options,window 7.5%,"Crude oil, October 2012","entropy, past returns",39.208,% of price
+options,window 7.5%,"Crude oil, October 2012","quadratic, past returns",48.204,% of price
+options,window 7.5%,"Crude oil, October 2012",local linear on log prices,40.936,% of price
+options,window 10%,"S&P 500, April 2013","entropy, equal weights",14.934,% of price
+options,window 10%,"S&P 500, April 2013","quadratic, equal weights",68.039,% of price
+options,window 10%,"S&P 500, April 2013","entropy, past returns",19.373,% of price
+options,window 10%,"S&P 500, April 2013","quadratic, past returns",19.771,% of price
+options,window 10%,"S&P 500, April 2013",local linear on log prices,28.005,% of price
+options,window 10%,"S&P 500, June 2013","entropy, equal weights",5.0878,% of price
+options,window 10%,"S&P 500, June 2013","quadratic, equal weights",66.25,% of price
+options,window 10%,"S&P 500, June 2013","entropy, past returns",31.652,% of price
+options,window 10%,"S&P 500, June 2013","quadratic, past returns",25.277,% of price
+options,window 10%,"S&P 500, June 2013",local linear on log prices,16.415,% of price
+options,window 10%,"Crude oil, October 2012","entropy, equal weights",42.404,% of price
+options,window 10%,"Crude oil, October 2012","quadratic, equal weights",63.867,% of price
+options,window 10%,"Crude oil, October 2012","entropy, past returns",43.336,% of price
+options,window 10%,"Crude oil, October 2012","quadratic, past returns",48.581,% of price
+options,window 10%,"Crude oil, October 2012",local linear on log prices,31.789,% of price
+options,grid -0.6 to 0.4,"S&P 500, April 2013","entropy, equal weights",18.877,% of price
+options,grid -0.6 to 0.4,"S&P 500, April 2013","quadratic, equal weights",73.877,% of price
+options,grid -0.6 to 0.4,"S&P 500, April 2013","entropy, past returns",17.366,% of price
+options,grid -0.6 to 0.4,"S&P 500, April 2013","quadratic, past returns",18.835,% of price
+options,grid -0.6 to 0.4,"S&P 500, April 2013",local linear on log prices,24.946,% of price
+options,grid -0.6 to 0.4,"S&P 500, June 2013","entropy, equal weights",20.664,% of price
+options,grid -0.6 to 0.4,"S&P 500, June 2013","quadratic, equal weights",61.217,% of price
+options,grid -0.6 to 0.4,"S&P 500, June 2013","entropy, past returns",41.382,% of price
+options,grid -0.6 to 0.4,"S&P 500, June 2013","quadratic, past returns",27.238,% of price
+options,grid -0.6 to 0.4,"S&P 500, June 2013",local linear on log prices,25.556,% of price
+options,grid -0.6 to 0.4,"Crude oil, October 2012","entropy, equal weights",39.538,% of price
+options,grid -0.6 to 0.4,"Crude oil, October 2012","quadratic, equal weights",62.612,% of price
+options,grid -0.6 to 0.4,"Crude oil, October 2012","entropy, past returns",38.272,% of price
+options,grid -0.6 to 0.4,"Crude oil, October 2012","quadratic, past returns",43.037,% of price
+options,grid -0.6 to 0.4,"Crude oil, October 2012",local linear on log prices,28.823,% of price
+options,grid -2 to 2,"S&P 500, April 2013","entropy, equal weights",14.372,% of price
+options,grid -2 to 2,"S&P 500, April 2013","quadratic, equal weights",73.877,% of price
+options,grid -2 to 2,"S&P 500, April 2013","entropy, past returns",17.366,% of price
+options,grid -2 to 2,"S&P 500, April 2013","quadratic, past returns",18.835,% of price
+options,grid -2 to 2,"S&P 500, April 2013",local linear on log prices,24.946,% of price
+options,grid -2 to 2,"S&P 500, June 2013","entropy, equal weights",22.516,% of price
+options,grid -2 to 2,"S&P 500, June 2013","quadratic, equal weights",61.217,% of price
+options,grid -2 to 2,"S&P 500, June 2013","entropy, past returns",41.383,% of price
+options,grid -2 to 2,"S&P 500, June 2013","quadratic, past returns",27.238,% of price
+options,grid -2 to 2,"S&P 500, June 2013",local linear on log prices,25.556,% of price
+options,grid -2 to 2,"Crude oil, October 2012","entropy, equal weights",40.045,% of price
+options,grid -2 to 2,"Crude oil, October 2012","quadratic, equal weights",62.612,% of price
+options,grid -2 to 2,"Crude oil, October 2012","entropy, past returns",35.465,% of price
+options,grid -2 to 2,"Crude oil, October 2012","quadratic, past returns",44.736,% of price
+options,grid -2 to 2,"Crude oil, October 2012",local linear on log prices,28.823,% of price

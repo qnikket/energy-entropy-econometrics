@@ -1,0 +1,10 @@
+part,check,case,method,value,unit
+training,as registered,tuning seed 0,EEPM,-947.07,dollars from zero
+training,as registered,,Linear regression,-1072.1,dollars from zero
+training,as registered,,Entropy balancing,-512.77,dollars from zero
+training,as registered,tuning seed 1,EEPM,-1084.7,dollars from zero
+training,as registered,tuning seed 2,EEPM,-1084.7,dollars from zero
+training,as registered,tuning seed 3,EEPM,-947.07,dollars from zero
+training,zero-earnings markers,tuning seed 0,EEPM,-478.08,dollars from zero
+training,zero-earnings markers,,Linear regression,-486.58,dollars from zero
+training,zero-earnings markers,,Entropy balancing,-376.34,dollars from zero

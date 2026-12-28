@@ -1,0 +1,9 @@
+part,check,case,method,unit,value
+digits,"1000 images, same repeats",upright,"Deformation energy, simple vote",% misread,7.225
+digits,"1000 images, same repeats",moved,"Deformation energy, simple vote",% misread,9.95
+digits,"1000 images, same repeats",upright,Deformation energy inside an SVM,% misread,3.5375
+digits,"1000 images, same repeats",moved,Deformation energy inside an SVM,% misread,9.3625
+digits,"50 images, new images",upright,"Deformation energy, simple vote",% misread,31.817
+digits,"50 images, new images",moved,"Deformation energy, simple vote",% misread,36.098
+digits,"50 images, new images",upright,"SVM, moved copies, default settings",% misread,27.143
+digits,"50 images, new images",moved,"SVM, moved copies, default settings",% misread,36.714

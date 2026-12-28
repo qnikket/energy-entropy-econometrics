@@ -1,0 +1,65 @@
+part,check,case,method,unit,value
+budgets,1973 to 1992,no knowledge,Linear regression,points of the budget,5.2126
+budgets,1973 to 1992,no knowledge,Kernel,points of the budget,4.1685
+budgets,1973 to 1992,no knowledge,Local linear,points of the budget,3.6892
+budgets,1973 to 1992,no knowledge,Random forest,points of the budget,4.0459
+budgets,1973 to 1992,no knowledge,EEPM,points of the budget,3.7765
+budgets,1973 to 1992,constraint,Linear regression,points of the budget,5.8164
+budgets,1973 to 1992,constraint,Kernel,points of the budget,4.7312
+budgets,1973 to 1992,constraint,Local linear,points of the budget,4.7806
+budgets,1973 to 1992,constraint,Random forest,points of the budget,4.3317
+budgets,1973 to 1992,constraint,EEPM,points of the budget,4.4209
+budgets,1973 to 1992,constraint + 1979 marker,Linear regression,points of the budget,5.0835
+budgets,1973 to 1992,constraint + 1979 marker,Kernel,points of the budget,4.0352
+budgets,1973 to 1992,constraint + 1979 marker,Local linear,points of the budget,3.8986
+budgets,1973 to 1992,constraint + 1979 marker,Random forest,points of the budget,3.8761
+budgets,1973 to 1992,constraint + 1979 marker,EEPM,points of the budget,3.7925
+budgets,1973 to 1978,no knowledge,Linear regression,points of the budget,4.7694
+budgets,"1973 to 1978, one household group not scored",no knowledge,Linear regression,points of the budget,4.5614
+budgets,1973 to 1978,no knowledge,Kernel,points of the budget,4.662
+budgets,"1973 to 1978, one household group not scored",no knowledge,Kernel,points of the budget,4.5638
+budgets,1973 to 1978,no knowledge,Local linear,points of the budget,4.5234
+budgets,"1973 to 1978, one household group not scored",no knowledge,Local linear,points of the budget,3.9903
+budgets,1973 to 1978,no knowledge,Random forest,points of the budget,4.3259
+budgets,"1973 to 1978, one household group not scored",no knowledge,Random forest,points of the budget,4.2587
+budgets,1973 to 1978,no knowledge,EEPM,points of the budget,4.0151
+budgets,"1973 to 1978, one household group not scored",no knowledge,EEPM,points of the budget,3.9377
+budgets,1973 to 1978,constraint,Linear regression,points of the budget,4.7783
+budgets,"1973 to 1978, one household group not scored",constraint,Linear regression,points of the budget,4.5657
+budgets,1973 to 1978,constraint,Kernel,points of the budget,5.7458
+budgets,"1973 to 1978, one household group not scored",constraint,Kernel,points of the budget,4.4326
+budgets,1973 to 1978,constraint,Local linear,points of the budget,4.5412
+budgets,"1973 to 1978, one household group not scored",constraint,Local linear,points of the budget,3.8975
+budgets,1973 to 1978,constraint,Random forest,points of the budget,3.9996
+budgets,"1973 to 1978, one household group not scored",constraint,Random forest,points of the budget,3.8732
+budgets,1973 to 1978,constraint,EEPM,points of the budget,4.8214
+budgets,"1973 to 1978, one household group not scored",constraint,EEPM,points of the budget,3.9579
+budgets,1979 to 1992,no knowledge,Linear regression,points of the budget,4.6972
+budgets,1979 to 1992,no knowledge,Kernel,points of the budget,4.0671
+budgets,1979 to 1992,no knowledge,Local linear,points of the budget,3.5664
+budgets,1979 to 1992,no knowledge,Random forest,points of the budget,3.8859
+budgets,1979 to 1992,no knowledge,EEPM,points of the budget,3.5447
+budgets,1979 to 1992,constraint,Linear regression,points of the budget,4.7019
+budgets,1979 to 1992,constraint,Kernel,points of the budget,3.9032
+budgets,1979 to 1992,constraint,Local linear,points of the budget,3.6266
+budgets,1979 to 1992,constraint,Random forest,points of the budget,3.6326
+budgets,1979 to 1992,constraint,EEPM,points of the budget,3.6177
+budgets,change in food share,1973 to 1974,at equal real spending and size,points of the budget,0.42219
+budgets,change in food share,1974 to 1975,at equal real spending and size,points of the budget,-2.3443
+budgets,change in food share,1975 to 1976,at equal real spending and size,points of the budget,0.35086
+budgets,change in food share,1976 to 1977,at equal real spending and size,points of the budget,0.3599
+budgets,change in food share,1977 to 1978,at equal real spending and size,points of the budget,0.38695
+budgets,change in food share,1978 to 1979,at equal real spending and size,points of the budget,-6.4037
+budgets,change in food share,1979 to 1980,at equal real spending and size,points of the budget,0.034312
+budgets,change in food share,1980 to 1981,at equal real spending and size,points of the budget,-1.4616
+budgets,change in food share,1981 to 1982,at equal real spending and size,points of the budget,-0.34775
+budgets,change in food share,1982 to 1983,at equal real spending and size,points of the budget,-0.80484
+budgets,change in food share,1983 to 1984,at equal real spending and size,points of the budget,-1.3949
+budgets,change in food share,1984 to 1985,at equal real spending and size,points of the budget,-0.32116
+budgets,change in food share,1985 to 1986,at equal real spending and size,points of the budget,-0.334
+budgets,change in food share,1986 to 1987,at equal real spending and size,points of the budget,-0.7374
+budgets,change in food share,1987 to 1988,at equal real spending and size,points of the budget,-0.70742
+budgets,change in food share,1988 to 1989,at equal real spending and size,points of the budget,-0.46177
+budgets,change in food share,1989 to 1990,at equal real spending and size,points of the budget,0.71065
+budgets,change in food share,1990 to 1991,at equal real spending and size,points of the budget,-0.81731
+budgets,change in food share,1991 to 1992,at equal real spending and size,points of the budget,-0.9949

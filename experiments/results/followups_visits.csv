@@ -1,0 +1,23 @@
+part,check,case,method,value,unit
+visits,20 registered splits,,Equal weight on every state,3051.9,dollars
+visits,20 registered splits,,Equal weight on every person,3030.8,dollars
+visits,20 registered splits,,"Kernel, ignores counts",1452.5,dollars
+visits,20 registered splits,,"Kernel, uses counts",1163.3,dollars
+visits,20 registered splits,,"Local linear, ignores counts",1479.3,dollars
+visits,20 registered splits,,"Local linear, uses counts",1044.1,dollars
+visits,20 registered splits,,"EEPM, ignores counts",1380,dollars
+visits,20 registered splits,,"EEPM, ignores counts, entropy toward counts",1316.6,dollars
+visits,20 registered splits,,"EEPM, uses counts",1039.9,dollars
+visits,20 registered splits,,"EEPM, uses counts, entropy toward equal",1017.9,dollars
+visits,12 new splits,,Equal weight on every state,3046.9,dollars
+visits,12 new splits,,Equal weight on every person,3028.9,dollars
+visits,12 new splits,,"Kernel, ignores counts",1398.8,dollars
+visits,12 new splits,,"Kernel, uses counts",1099.2,dollars
+visits,12 new splits,,"Local linear, ignores counts",1381.2,dollars
+visits,12 new splits,,"Local linear, uses counts",994.19,dollars
+visits,12 new splits,,"EEPM, ignores counts",1320.4,dollars
+visits,12 new splits,,"EEPM, ignores counts, entropy toward counts",1208.6,dollars
+visits,12 new splits,,"EEPM, uses counts",953.53,dollars
+visits,12 new splits,,"EEPM, uses counts, entropy toward equal",969.2,dollars
+visits,20 registered splits,,"Regression on individuals, cubic in age, quadratic in schooling",872.93,dollars
+visits,12 new splits,,"Regression on individuals, cubic in age, quadratic in schooling",836.22,dollars

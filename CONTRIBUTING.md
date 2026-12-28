@@ -1,6 +1,6 @@
 # Contributing
 
-The project is at the design stage, so the most useful contributions are arguments.
+The project is at an early stage, so the most useful contributions are arguments and results that contradict it.
 
 **Challenge a claim.** Open an issue that quotes the sentence, says what is wrong, and gives a counterexample, a derivation or a reference. Results in the [research plan](docs/research-plan.md) are labelled proved, known or conditional, and any of those labels can be wrong.
 

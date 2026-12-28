@@ -3,7 +3,7 @@
 **Energy, Entropy and Statistical Estimation**
 Aniket Singh, PhD candidate in Finance, University of Utah
 
-**Status: design stage.** No estimator code exists yet. Numbers here come from small checks of the mathematics that anyone can rerun ([`docs/checks`](checks)). They are not benchmark results.
+**Status.** A prototype has been through a [first round of tests on real data](../experiments/README.md#results), summarized in [section 8.7](#87-what-the-first-round-changed). All other numbers here come from small checks of the mathematics that anyone can rerun ([`docs/checks`](checks)). None of them are benchmark results.
 
 **Contents:** [1 Thesis](#1-the-thesis) · [2 What follows from what](#2-what-follows-from-what) · [3 Hidden equal weights](#3-where-equal-weights-were-hiding) · [4 Estimator](#4-the-estimator) · [5 Testing equal weights](#5-testing-the-equal-weight-assumption) · [6 Theory](#6-theory) · [7 Three estimators](#7-the-three-estimators) · [8 Experiments](#8-experiments) · [9 Software](#9-software) · [10 Sequence](#10-sequence) · [11 Changes](#11-changes-from-the-original-brief) · [12 Open questions](#12-open-questions) · [Proofs](#appendix-a-short-proofs) · [References](#references)
 
@@ -436,6 +436,18 @@ Before any final run, designs, metrics, seeds, competitors and tuning grids are 
 
 Each dataset gets a named source, licence, split rule, loss and margin before the tag.
 
+### 8.7 What the first round changed
+
+A development round on real data ran the prototype through [five levels](../experiments/README.md) with 33 predictions committed in advance. 22 held. It supports no confirmatory claim, and its datasets now count as development data. Section 8.6 therefore needs new datasets before the final run. The round changes the plan in seven ways.
+
+1. **The claim is about knowledge.** Numeric methods given the same knowledge did better than the energy form in 7 of 11 tests and worse in 4. In the physics tests the two are nearly the same calculation. H2 becomes the working position, and a paper that credits energy would need new evidence.
+2. **No claim for the weights yet.** EEPM usually tied good methods, beat none of them clearly and sometimes lost. The designs of 8.3 with irregular data and unequal visits are where it could still earn one.
+3. **Entropy is on probation in regression.** Given visit counts it added nothing. It mattered in option pricing when the reference was equal weights, where quadratic distance did much worse. That was found afterwards and needs its own registered test.
+4. **Equal weights are not always the weak choice.** As a reference for option prices they beat past returns on both S&P 500 lists, which are too close in time to count as two tests. Section 5 already treats that as something to test, and this is the first result against the premise.
+5. **A constraint can be true in theory and false in the file.** Homogeneity raised error in the Italian budget data at least partly because the recorded budgets jump in 1979. Every constraint now gets a check for breaks in the data before it is called true.
+6. **Rivals need the same care as the estimator.** Two apparent wins for energy came from a badly tuned competitor. Benchmarks will include every competitor at its default settings as well as tuned, and simple transformations such as logs.
+7. **Solvers must prove their answers.** A general convex solver reported success on a wrong entropy solution. The duality gap required in phase 3 now applies to every entropy problem as well.
+
 ---
 
 ## 9. Software
@@ -484,7 +496,7 @@ Stata is not available in the development environment. Stata tests will be writt
 |---|---|---|
 | 1 | Foundations: sections 2, 3, 6A and 6B in full | Every result has a proof or a citation checked against the paper |
 | 2 | Estimator theory: section 6C | Special cases reproduce known estimators on paper |
-| 3 | Python reference implementation | Every solve reports a duality gap below $10^{-6}$ of the objective, objectives agree with an independent convex solver, and special cases match published formulas |
+| 3 | Python reference implementation. A [prototype](../experiments/eepm.py) exists | Every solve reports a duality gap below $10^{-6}$ of the objective, objectives agree with an independent convex solver, and special cases match published formulas |
 | 4 | Ladder, reference tests, then benchmarks | Timing pilot done and protocol tagged before final runs |
 | 5 | Stata commands, help files, examples | Python tests pass. Stata tests carry their verification status |
 | 6 | Public data | Confirmation samples untouched until here |
@@ -511,7 +523,7 @@ Stata is not available in the development environment. Stata tests will be writt
 ## 12. Open questions
 
 1. **Earlier experiments.** The notes, code and results from the GDP and digit examples are not in this repository. Without them that loss cannot be diagnosed.
-2. **Application.** Which finance or economics setting has a real constraint, known form or known law decides how high up the ladder the empirical section can reach. No-arbitrage in option pricing is the leading candidate.
+2. **Application.** Which finance or economics setting has a real constraint, known form or known law decides how high up the ladder the empirical section can reach. No-arbitrage in option pricing is the leading candidate. The [first round](#87-what-the-first-round-changed) covered two markets and found no method that won throughout.
 3. **Choosing $M$ and $G$.** No data-driven rule is honest without a further assumption (C.7), so the paper must defend a default and label it.
 
 ---

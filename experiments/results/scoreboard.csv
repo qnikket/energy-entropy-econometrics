@@ -1,0 +1,34 @@
+prediction,held,statement,evidence
+1a,yes,Renaming pixel distance an energy changes nothing (within 5% of nearest neighbours),"error ratio 0.96, 95% interval 0.93 to 1.00"
+1b,yes,Optimized weights tie Gibbs weights on the same energy (within 5%),"error ratio 0.98, 95% interval 0.95 to 1.02"
+1c,yes,"Without knowledge, the numeric SVM beats the pixel energy by at least 20%","error ratio 0.65, 95% interval 0.61 to 0.70"
+1d,yes,The deformation energy cuts error by at least 25% against the pixel energy,"error ratio 0.64, 95% interval 0.60 to 0.68"
+1e,yes,An SVM given the same knowledge does at least as well (no more than 5% worse),"error ratio 0.49, 95% interval 0.45 to 0.52"
+1f,yes,Wrong knowledge hurts by at least 10%,"error ratio 1.56, 95% interval 1.48 to 1.64"
+1g,yes,On moved digits the deformation energy makes less than half the errors of the pixel energy,"error ratio 0.16, 95% interval 0.14 to 0.17"
+2a,no,"Beyond the data, a known form halves the kernel's error in all five datasets",3 of 5
+2b,yes,"Beyond the data, a known form beats every method without it in at least four of five",4 of 5
+2c,yes,Local linear given the same knowledge comes within 25% in at least four of five,4 of 5
+2d,yes,The wrong energy is worse than the right one beyond the data in all five,5 of 5
+2e,yes,Inside the data the advantage is modest: under a factor of two in at least three of five,5 of 5
+3a,yes,wages: with no known energy EEPM ties local linear (within 5%),error ratio 1.008
+3b,yes,houses: with no known energy EEPM ties local linear (within 5%),error ratio 1.021
+3c,yes,growth: no pattern method beats linear regression by 5%,"best is EEPM, error ratio 0.990, 95% interval 0.979 to 1.001"
+3d,yes,Using visit counts beats treating states equally by at least 10%,"error ratio 0.754, 95% interval 0.667 to 0.855"
+3e,yes,"Given the counts, EEPM ties local linear (within 5%)","error ratio 0.996, 95% interval 0.935 to 1.061"
+3f,no,"Once counts are used, adding entropy toward equal weights gains less than 1%","error ratio 0.979, 95% interval 0.936 to 1.005"
+3g,no,"When counts are missing from the noise term, entropy toward the counts helps by at least 2%","error ratio 0.954, 95% interval 0.897 to 1.012"
+3h,no,"Later years: the true constraint cuts error by at least 10% for the kernel, forest and EEPM","Linear regression 1.12 (1.03 to 1.21), Kernel 0.93 (0.90 to 0.95), Local linear 2.62 (1.93 to 3.68), Random forest 0.58 (0.56 to 0.62), EEPM 0.86 (0.81 to 0.89)"
+3i,no,"Later years: with the constraint, EEPM is within 5% of the best numeric method given it",against Random forest: 1.161 (1.022 to 1.257)
+3j,no,"Later years: the wrong constraint is at least 10% worse than the true one for the kernel, forest and EEPM","Linear regression 0.99 (0.96 to 1.03), Kernel 1.10 (0.96 to 1.32), Local linear 0.59 (0.52 to 0.69), Random forest 1.70 (1.63 to 1.78), EEPM 1.17 (1.05 to 1.39)"
+3k,no,Same years: the constraint changes error by less than 5% for every local method,"Kernel 1.13 (1.11 to 1.16), Local linear 1.27 (1.23 to 1.32), Random forest 1.08 (1.06 to 1.10), EEPM 1.18 (1.14 to 1.21)"
+4a,no,"Beyond the observed strikes, the constraint at least halves the error of the best method that smooths prices, on all three","ratios 0.70, 6.46, 1.32"
+4b,no,"With the same constraint and reference, entropy and quadratic distance agree within 20% on all three","ratios 0.92, 1.52, 0.79"
+4c,no,"Entropy with an equal-weight reference is at least 25% worse than with history as reference, on all three","ratios 0.84, 0.53, 1.12"
+4d,yes,"The one-volatility lognormal law is at least 25% worse than the constraint with history, on all three","ratios 6.95, 3.36, 1.47"
+4e,yes,"Between observed strikes, the best method that smooths prices is within 5% of the price, on all three","ratios 0.03, 0.02, 0.01"
+4f,no,"Beyond the observed strikes, the best of three volatility curves comes within 25% of the constraint or beats it, on at least two of three","ratios 2.05, 0.50, 1.38"
+5a,yes,"Zero-effect test: no adjustment misses by more than $5,000","$10,292"
+5b,yes,"Zero-effect test: EEPM misses by less than $1,000",$947
+5c,yes,Zero-effect test: EEPM is not clearly the best (some other adjusted method is as close or closer),"Linear regression $1,072, Nearest neighbour $246, Entropy balancing $513, EEPM $947, Forest, doubly robust $211"
+5d,yes,"Past-earnings test: at least one adjusted method misses by more than $1,000","Linear regression, Nearest neighbour, Entropy balancing, EEPM, Forest, doubly robust"
