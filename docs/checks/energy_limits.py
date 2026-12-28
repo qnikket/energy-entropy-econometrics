@@ -9,8 +9,13 @@ Same setup as energy_ladder.py. Three questions:
 Run:  python docs/checks/energy_limits.py         (under a minute on 4 cores)
 """
 import csv
+import os
 from multiprocessing import Pool
 from pathlib import Path
+
+# one math thread per worker process, or the workers fight over the processor
+for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(name, "1")
 
 import numpy as np
 
