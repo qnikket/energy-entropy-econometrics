@@ -17,7 +17,9 @@ The motivating belief is that a description built on energy and entropy ought to
 
 **The strongest case against it.** Take any positive weights $w_i$ and define $d_i=-\log w_i$. Those weights are now Gibbs weights with energy $d_i$. Gaussian kernel regression is the Gibbs formula with squared distance as the energy. At a single condition, nearly any averaging method can be called an energy method, so "energy beats numeric patterns" says nothing there.
 
-**What settles it.** The word gains content when *one* energy function has to explain several conditions at once. With $n$ states and $K$ known temperatures, a single energy imposes $(n-1)(K-1)$ restrictions. That is zero when $K=1$ and positive as soon as $K=2$. Economics has the same structure: a single budget choice can always be rationalized, while choices across crossing budgets can contradict every utility function.
+**The empirical case is stronger still.** With enough data, learned models can beat physical ones inside physics itself, as they now do for some weather forecasts. That is a reason to expect the value of an energy to be largest when data are scarce or the conditions are new, which is what this plan tests.
+
+**What settles it.** The word gains content when *one* energy function has to explain several conditions at once. With $n$ states, $K$ known temperatures and a known configuration count for each state, a single energy imposes $(n-1)(K-1)$ restrictions. If the counts are unknown too, two temperatures only separate them from the energy, and a third is needed for a test. That is zero when $K=1$ and positive as soon as $K=2$. Economics has the same structure: a single budget choice can always be rationalized, while choices across crossing budgets can contradict every utility function.
 
 The project therefore tests three statements.
 
@@ -27,7 +29,7 @@ The project therefore tests three statements.
 >
 > **H3. Transfer.** The advantage is largest at conditions absent from the data, where a well-specified energy still predicts and a local method cannot.
 
-H1 fails if predicted and realized gains are not positively ranked. H2 fails if the energy version clearly beats a numeric method given the same information, which would be the most interesting outcome of all. H3 fails if the advantage disappears outside the training range.
+H1 fails if predicted and realized gains are not positively ranked, or if a true energy brings no material gain (section 8.5). H2 fails if the energy version clearly beats a numeric method given the same information, which would be the most interesting outcome of all. For H2 to be able to fail, "the same information" must not mean the same model under another name. The numeric method receives the knowledge as transformed inputs, as moved or simulated copies of the data, or as a constraint. H3 fails if the advantage disappears outside the training range.
 
 ### The ladder
 
@@ -71,7 +73,7 @@ This is where the motivating belief is strongest. Knowing only the *form* of the
 - The "wrong energy + data" column beats the kernel, but an ordinary least-squares line used as the first guess does equally well (24.9 against 24.0 at $n=50$, 6.9 against 6.7 at $n=200$). That gain comes from having any reasonable first guess.
 - The "form known" column is an exponential-family model fitted by maximum likelihood. A statistician given the same terms would do exactly as well.
 
-**On an earlier loss.** If a numeric method beat the energy–entropy version on the GDP or digit examples, that does not by itself indicate a mistake. Neither example comes with a known energy, so both sit on rung 0, where a tie is the best expected result. The original objective did have real faults (section 3), and those are fixed on principle. Adjusting the method until it wins would not be, which is why section 8 fixes the protocol first.
+**On an earlier loss.** If a numeric method beat the energy–entropy version on the GDP or digit examples, that does not by itself indicate a mistake. If the energy there was a generic distance, both sit on rung 0, where a tie is the best expected result. The notes are needed to confirm that. Digits can be moved up a rung, because a small shift does not change which digit it is. The original objective did have real faults (section 3), and those are fixed on principle. Adjusting the method until it wins would not be, which is why section 8 fixes the protocol first.
 
 ---
 
@@ -95,7 +97,7 @@ Every quantity carries one of three labels, and the software will print the labe
 
 | | Assumption | Can data test it? |
 |---|---|---|
-| A1 | Rows are independent visits, not copies | Partly. Exact repeats of a continuous variable are almost surely copies |
+| A1 | Rows are independent visits, not copies | Not settled by the values alone. Repeats of a finely recorded variable are suspicious, but rounded ones, such as reported income, produce genuine repeats |
 | A2 | Accessible configurations are equally likely | Only jointly with a count of configurations per state |
 | A3 | Time averages equal ensemble averages | Partly, from long or repeated trajectories |
 | A4 | Close covariates mean close outcomes, at a stated rate | A stated rate can be rejected as too small. No upper limit can be learned from data alone |
@@ -104,6 +106,8 @@ Every quantity carries one of three labels, and the software will print the labe
 | A7 | No unobserved confounding | Never confirmed. Placebo outcomes can reveal a violation |
 | A8 | Visits come from the population the result is about | Only against outside data |
 | A9 | Transitions balance in both directions, so frequencies can be read as energies | Yes, from transitions among three or more states |
+| A10 | The supplied energy or constraint is correct, including its configuration counts, and stays the same at the conditions being predicted | Inside the data, by held-out loss. Outside it, only with data from a new condition |
+| A11 | One relationship holds for every row, with no structural change | Partly, by comparing periods or groups |
 
 ---
 
@@ -122,7 +126,9 @@ The concern was that maximizing Shannon entropy quietly favours equal weights. I
 
 Near equal weights the two are the same penalty. Further away they differ in one respect that matters: the entropy term never lets a weight reach zero.
 
-Removing both is not an option. With nothing spreading the weight, the fit rests on at most $p+1$ observations however large the sample, and noise never averages out. The question is **what earns the right to spread the weight**:
+**There is a third place, inside the energy model.** A Gibbs prediction is proportional to $m(y)e^{-\beta V(y;x)}$. Leaving $m$ out treats equal intervals of $y$ as equally likely, so the answer changes if income is measured in logs. At a single temperature the data cannot reveal this, because $\log m$ and $\beta V$ trade off. Any energy supplied to the software must therefore name its $m$.
+
+Removing both pulls from the objective is not an option. With nothing spreading the weight, the fit rests on at most $p+1$ observations however large the sample, and noise never averages out. The question is **what earns the right to spread the weight**:
 
 - *Noise in the outcomes.* Averaging reduces variance. This is a fact about $Y$ that can be estimated.
 - *Visit counts.* A state seen 50 times is better evidence than a state seen once.
@@ -139,6 +145,8 @@ These ingredients have precedents. Average squared distance plus negative entrop
 ---
 
 ## 4. The estimator
+
+The method is called EEPM, for energy–entropy pattern matching.
 
 ### 4.1 Mismatch
 
@@ -209,7 +217,7 @@ Three separate questions get three separate options:
 |---|---|---|
 | `visits(varname)` | How many visits does each row stand for? | The supplied count. Default is 1 per row |
 | `repeats(independent)` or `repeats(copies)` | Are identical rows new visits or copies? | Default keeps them. `copies` drops exact duplicates of a full row first |
-| `dependence(#)` | Is outcome noise dependent over time? | Divides the count by $1+2\sum_k\rho_k$, from autocorrelations $\rho_k$ of the outcome residuals |
+| `dependence(#)` | Is outcome noise dependent over time? | Replaces the variance term by $\sum_{i,j}w_iw_j\gamma(t_i-t_j)$, with $\gamma$ the autocovariance of the outcome residuals. Rows that are close in $X$ are usually far apart in time, so dividing every count by one number would overstate the noise |
 
 When every column is discrete, no program can tell a copied row from an independent repeat, so this is the user's decision. The software will count exact repeats and warn when there are more than chance would produce.
 
@@ -235,15 +243,15 @@ It is not free insurance. The correction has to learn the energy model's *error*
 | 200 | 8.3 | 27.3 | 8.3 |
 | 800 | 2.4 | 9.1 | 2.4 |
 
-So the estimator always chooses among no energy, guided and energy alone by held-out loss. The guided CDF can leave $[0,1]$ or fail to rise, which clipping and then rearranging repairs (Chernozhukov, Fernández-Val and Galichon 2010).
+So the estimator always chooses among no energy, guided and energy alone by held-out loss. That protects only inside the range of the data. Held-out loss says nothing about conditions nobody has observed, so a wrong energy can still win the choice and then extrapolate badly. Outside the range, the output will say that it rests on A10. The guided CDF can leave $[0,1]$ or fail to rise, which clipping and then rearranging repairs (Chernozhukov, Fernández-Val and Galichon 2010).
 
 ### 4.6 Approaches considered
 
 | Approach | For | Against |
 |---|---|---|
 | **A.** Original objective, tune four $\lambda$'s | Matches the first draft | Hidden equal-weight pulls, a redundant parameter, no units |
-| **B.** Layered estimator, energy as an optional guide (**recommended**) | Every term is derived, assumptions are visible, energy can win, held-out choice limits the damage when it is wrong | The weighting core is known; the contribution has to come from elsewhere |
-| **C.** Energy model alone | Best when the energy is true, and the only option that transfers | Permanently wrong when it is not. Most economic data have no known energy |
+| **B.** Layered estimator, energy as an optional guide (**recommended**) | Every term is derived, assumptions are visible, energy can win, held-out choice limits the damage when it is wrong *inside the range of the data* | The weighting core is known; the contribution has to come from elsewhere |
+| **C.** Energy model alone | Best when the energy is true, and strongest at new conditions | Permanently wrong when it is not. Most economic data have no known energy |
 
 ---
 
@@ -256,12 +264,13 @@ So the estimator always chooses among no energy, guided and energy alone by held
 | T2. Reference | Long-run visit shares equal $m$, on a list of states fixed in advance | Likelihood ratio, with the long-run covariance of the visit indicators | Reject at 5%. Run separately for equal shares and for shares proportional to configuration counts |
 | T3. Swap | The estimate does not depend on the reference | Range of $\widehat f(x)$ over the named references | Flag when the range exceeds one standard error |
 | T4. Grain | Splitting a state into identical parts, with visits unchanged, changes nothing | Change in $\widehat f(x)$ | Exact property. Uniform $m$ on states fails it |
-| T5. Earns its place | Entropy term changes held-out loss by less than 1% | Paired loss ratio against $\eta=0$ | Equivalence test. Kept only if the improvement exceeds 1% |
+| T5a. Helps | The entropy term improves held-out loss by 1% or less | Paired loss ratio against $\eta=0$ | If rejected at 5%, keep the term |
+| T5b. No effect | The entropy term changes held-out loss by 1% or more | Same ratio | If rejected at 5%, report that it makes no material difference. If neither test rejects, say so |
 | T6. Circulation | Transitions between states balance in both directions | Forward against backward counts around cycles of three or more states | If rejected, frequencies cannot be read as energies and the model must describe paths |
 
 T2 needs care with dependent visits. In a check on a chain whose true long-run law *is* uniform, the textbook 5% test rejected 5% of the time with independent visits, 61% at persistence 0.5 and 99% at persistence 0.9. Corrections are known (Gleser and Moore 1983; Tavaré and Altham 1983).
 
-**Prediction on record.** Once the variance term uses the visit counts, the entropy term adds nothing for $f(x)$ or $F(y\mid x)$, whether $m$ is uniform or external. How often $X$ falls somewhere says nothing by itself about $Y$ given $X$. The term should help in two cases: when rows are state averages whose counts are unknown, and when the target is an average over a population that $m$ describes. If it fails T5 in both, it leaves the package and the paper says so.
+**Prediction on record.** Once the variance term uses the visit counts, the entropy term adds nothing for $f(x)$ or $F(y\mid x)$, whether $m$ is uniform or external. How often $X$ falls somewhere says nothing by itself about $Y$ given $X$. The term should help in two cases: when rows are state averages whose counts are unknown, and when the target is an average over a population that $m$ describes. If it fails T5a in both, it leaves the package and the paper says so.
 
 ---
 
@@ -277,7 +286,7 @@ T2 needs care with dependent visits. In a check on a chain whose true long-run l
 | A.2 | At fixed total energy with $f$ quadratic momenta, position frequency is proportional to $(E-V)^{f/2-1}$ | Proved; textbook |
 | A.3 | Two uncoupled oscillators of equal frequency and equal energies trace a line or a circle depending on phase, so energy does not fix joint visit frequencies | Proved; textbook |
 | A.4 | Energies do not determine frequencies unless transition rates are tied to them by detailed balance. Three states can even share equal energies and equal frequencies while carrying a steady circulating current | Proved |
-| A.5 | A small part of a large system shows Gibbs statistics. Equal weight on the joint shell is sufficient but not necessary, since almost every joint state gives the same answer | Known (Goldstein, Lebowitz, Tumulka and Zanghì 2006). Needs a large reservoir, which a few hundred survey rows are not |
+| A.5 | A small part of a large system shows Gibbs statistics. Equal weight on the joint shell is sufficient for Gibbs *probabilities*. For large quantum systems it is not necessary, since almost every joint state gives the same answer | Known (Goldstein, Lebowitz, Tumulka and Zanghì 2006). Needs a large reservoir, which a few hundred survey rows are not |
 | A.6 | For a fixed number of states $k$, the log-probability of seeing frequencies $w$ in $N$ independent draws from $m$ is $-N D_{\mathrm{KL}}(w\Vert m)+O(k\log N)$ | Known (method of types). Supports an entropy term on states, not on one weight per row |
 
 ### B. Pattern matching
@@ -287,7 +296,7 @@ T2 needs care with dependent visits. In a check on a chain whose true long-run l
 | B.1 | Any strictly positive weights are Gibbs weights for some energy | Proved; well known |
 | B.2 | Exact-balance capacity is invariant to invertible affine changes of the covariates | Proved |
 | B.3 | For finitely many states, ignoring repeats and using repeats efficiently are incompatible | Proved, from A.1 |
-| B.4 | With $n$ states and $K$ known temperatures, one energy imposes $(n-1)(K-1)$ restrictions | Proved |
+| B.4 | With $n$ states, $K$ known temperatures and known configuration counts, one energy imposes $(n-1)(K-1)$ restrictions. With unknown counts, $(n-1)(K-2)$ | Proved |
 | B.5 | Multiscale energy as a sum over scales, tested by removing scales one at a time | To develop |
 | B.6 | Directed transitions: one-way flow that no energy function can represent, and the path-entropy version that can (Pressé, Ghosh, Lee and Dill 2013) | To develop |
 | B.7 | The earlier temperature-independent matching results | To restate once the notes are added here |
@@ -299,7 +308,7 @@ T2 needs care with dependent visits. In a check on a chain whose true long-run l
 | C.1 | The minimizer exists, is unique and is continuous in its inputs, for finite $G$ and positive $\sigma_i^2/c_i$ | Proved |
 | C.2 | $B(w)$ is the exact worst-case bias, for weights that do not depend on the outcomes | Known (Sacks and Ylvisaker 1978); proof included |
 | C.3 | The solution has the form in 4.3, and $\kappa$ equals the minimized error | Known form; proof included |
-| C.4 | Pointwise error rate $n^{-2/(4+p)}$ for interior $x$. At the edge of the data, nonnegative weights cannot balance and the rate falls to $n^{-1/(2+p)}$ | Interior known (Stone 1980); edge conditional |
+| C.4 | Pointwise error rate $n^{-2/(4+p)}$ for interior $x$. At an edge, nonnegative weights cannot balance and the rate falls to $n^{-2/(4+p+k)}$, where $k$ is the number of directions in which $x$ sits at the edge | Interior known (Stone 1980); edge conditional |
 | C.5 | $\widehat f(x)$ is asymptotically normal around its mean, not around $f(x)$, when no single observation dominates the variance | Conditional |
 | C.6 | Intervals that add the worst-case bias are valid for stated $M$ and $G$ | Known (Armstrong and Kolesár 2018, 2020) |
 | C.7 | Under smoothness alone, $M$ cannot be learned while keeping both honest coverage and adaptive width. Shape restrictions can lift this, which is another way a true constraint pays | Known (Low 1997; Cai and Low 2004; Cai, Low and Xia 2013) |
@@ -318,7 +327,7 @@ The candidates for a contribution are:
 
 1. A factorial test that separates the value of outside knowledge from the value of the energy form and of the weights, with a rung where no gain is expected.
 2. Transfer to unseen conditions as the criterion for whether an energy has content, including where in economics and finance such conditions exist.
-3. Conditions on the energy model's error under which guiding helps a full conditional distribution, and a rule that limits the damage when they fail.
+3. Conditions on the energy model's error under which guiding helps a full conditional distribution, and a rule that limits the damage inside the data when they fail.
 4. Capacity as a per-observation diagnostic before outcomes are seen. The quantity itself is known elsewhere, as the bound on a barycentric coordinate (Floater, Hormann and Kós 2006) and in mixing models (Phillips and Gregg 2003).
 
 ---
@@ -377,11 +386,13 @@ Simulations score *excess* loss, meaning error beyond the noise no method can re
 
 **Tuning.** Leave-one-out error over $G/\sigma$ and $M/\sigma$, by a coordinate search of about 9 settings, using every observation up to $n=1{,}000$ and a random 1,000 at $n=5{,}000$. Smaller tuning samples are ruled out: in a pilot at $n=1{,}000$, tuning on 200 queries raised error by 7 to 12%, more than the margin that defines success. Every method is tuned on the same queries. Nested cross-validation is needed only on real data, because simulations draw a fresh test sample.
 
+**Folds follow the data.** Rows that share a state, a cluster or a declared copy are left out together, and trajectories leave out blocks of neighbouring times. Otherwise tuning rewards memorizing.
+
 **Tuning and intervals are kept apart.** Cross-validation chooses $M$ and $G$ for point estimates only. It finds typical curvature and not the largest, so intervals built on it can miss badly where the function bends most. Intervals use values the user states, and the output shows the estimate over a range of $M$ and the smallest $M$ at which the conclusion changes.
 
-### 8.3 Predictions made in advance
+### 8.3 Predictions
 
-All rows use excess loss at $n=1{,}000$. Thresholds can be revised until the protocol is tagged, and not after.
+Four rows (rung 3, both wrong energies, and transfer) repeat what the small double-well checks already showed, so their confirmatory test uses other potentials and dimensions. All rows use excess loss at $n=1{,}000$. Thresholds can be revised until the protocol is tagged, and not after.
 
 | Comparison | Prediction |
 |---|---|
@@ -408,7 +419,7 @@ All rows use excess loss at $n=1{,}000$. Thresholds can be revised until the pro
 - If a numeric method given the same knowledge does as well, the paper claims the value of the knowledge and not of energy.
 - If a correct energy does not beat the kernel outside the training range, H3 is rejected.
 - If EEPM weights do not beat local linear given the same visits and noise, the paper makes no claim for the weights.
-- If the entropy term fails T5 in both of its cases, it leaves the package.
+- If the entropy term fails T5a in both of its cases, it leaves the package.
 - The GDP and digit examples are development data and support no claim.
 
 Before any final run, designs, metrics, seeds, competitors and tuning grids are committed and tagged. Later changes are listed in the paper.
