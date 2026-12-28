@@ -31,3 +31,7 @@ data/raw/
 Thumbs.db
 .idea/
 .vscode/
+
+# Downloaded data and test output of the experiments
+experiments/data/
+experiments/results/smoke/
