@@ -1,0 +1,6 @@
+prediction,held,statement,evidence
+2a,no,"Beyond the data, a known form halves the kernel's error in all five datasets",3 of 5
+2b,yes,"Beyond the data, a known form beats every method without it in at least four of five",4 of 5
+2c,yes,Local linear given the same knowledge comes within 25% in at least four of five,4 of 5
+2d,yes,The wrong energy is worse than the right one beyond the data in all five,5 of 5
+2e,yes,Inside the data the advantage is modest: under a factor of two in at least three of five,5 of 5

@@ -1,0 +1,95 @@
+data,where,method,error
+mercury,inside,Kernel,0.42974
+mercury,inside,Local linear,0.079527
+mercury,inside,Gaussian process,0.054542
+mercury,inside,Forest,0.77959
+mercury,inside,"EEPM, no energy",0.42499
+mercury,inside,"Energy, form known",0.053746
+mercury,inside,"Energy, fully known",0.13654
+mercury,inside,Wrong energy,1.5646
+mercury,inside,"Local linear, same knowledge",0.053145
+mercury,inside,"Gaussian process, same knowledge",0.047983
+mercury,beyond,Kernel,3.0273
+mercury,beyond,Local linear,1.1593
+mercury,beyond,Gaussian process,0.3738
+mercury,beyond,Forest,3.3451
+mercury,beyond,"EEPM, no energy",3.0273
+mercury,beyond,"Energy, form known",0.081475
+mercury,beyond,"Energy, fully known",0.1789
+mercury,beyond,Wrong energy,2.4343
+mercury,beyond,"Local linear, same knowledge",0.06315
+mercury,beyond,"Gaussian process, same knowledge",0.089337
+water,inside,Kernel,0.021645
+water,inside,Local linear,0.0087836
+water,inside,Gaussian process,0.0094899
+water,inside,Forest,0.023656
+water,inside,"EEPM, no energy",0.0089044
+water,inside,"Energy, form known",0.0085715
+water,inside,"Energy, fully known",0.0092139
+water,inside,Wrong energy,0.050898
+water,inside,"Local linear, same knowledge",0.0085986
+water,inside,"Gaussian process, same knowledge",0.011115
+water,beyond,Kernel,0.15704
+water,beyond,Local linear,0.070186
+water,beyond,Gaussian process,0.098293
+water,beyond,Forest,0.15807
+water,beyond,"EEPM, no energy",0.15701
+water,beyond,"Energy, form known",0.011557
+water,beyond,"Energy, fully known",0.013364
+water,beyond,Wrong energy,0.084134
+water,beyond,"Local linear, same knowledge",0.071176
+water,beyond,"Gaussian process, same knowledge",0.096021
+cars,inside,Kernel,0.38445
+cars,inside,Local linear,0.38509
+cars,inside,Gaussian process,0.36677
+cars,inside,Forest,0.38611
+cars,inside,"EEPM, no energy",0.38749
+cars,inside,"Energy, form known",0.3593
+cars,inside,Wrong energy,0.38449
+cars,inside,"Local linear, same knowledge",0.35779
+cars,inside,"Gaussian process, same knowledge",0.37879
+cars,beyond,Kernel,0.78215
+cars,beyond,Local linear,0.40141
+cars,beyond,Gaussian process,0.7773
+cars,beyond,Forest,0.6872
+cars,beyond,"EEPM, no energy",0.80518
+cars,beyond,"Energy, form known",0.47621
+cars,beyond,Wrong energy,0.47906
+cars,beyond,"Local linear, same knowledge",0.52773
+cars,beyond,"Gaussian process, same knowledge",0.91395
+"enzyme, treated",inside,Kernel,0.10558
+"enzyme, treated",inside,Local linear,0.11057
+"enzyme, treated",inside,Gaussian process,0.10759
+"enzyme, treated",inside,Forest,0.12191
+"enzyme, treated",inside,"EEPM, no energy",0.093239
+"enzyme, treated",inside,"Energy, form known",0.081934
+"enzyme, treated",inside,Wrong energy,0.63477
+"enzyme, treated",inside,"Local linear, same knowledge",0.08064
+"enzyme, treated",inside,"Gaussian process, same knowledge",0.080351
+"enzyme, treated",beyond,Kernel,0.41044
+"enzyme, treated",beyond,Local linear,3.0362
+"enzyme, treated",beyond,Gaussian process,0.62934
+"enzyme, treated",beyond,Forest,0.42304
+"enzyme, treated",beyond,"EEPM, no energy",0.41044
+"enzyme, treated",beyond,"Energy, form known",0.1999
+"enzyme, treated",beyond,Wrong energy,5.74
+"enzyme, treated",beyond,"Local linear, same knowledge",0.16827
+"enzyme, treated",beyond,"Gaussian process, same knowledge",0.16872
+"enzyme, untreated",inside,Kernel,0.11337
+"enzyme, untreated",inside,Local linear,0.10557
+"enzyme, untreated",inside,Gaussian process,0.18351
+"enzyme, untreated",inside,Forest,0.11987
+"enzyme, untreated",inside,"EEPM, no energy",0.099014
+"enzyme, untreated",inside,"Energy, form known",0.09824
+"enzyme, untreated",inside,Wrong energy,0.83345
+"enzyme, untreated",inside,"Local linear, same knowledge",0.10149
+"enzyme, untreated",inside,"Gaussian process, same knowledge",0.098035
+"enzyme, untreated",beyond,Kernel,0.35733
+"enzyme, untreated",beyond,Local linear,2.1913
+"enzyme, untreated",beyond,Gaussian process,0.5516
+"enzyme, untreated",beyond,Forest,0.36798
+"enzyme, untreated",beyond,"EEPM, no energy",0.35733
+"enzyme, untreated",beyond,"Energy, form known",0.24024
+"enzyme, untreated",beyond,Wrong energy,5.1454
+"enzyme, untreated",beyond,"Local linear, same knowledge",0.21694
+"enzyme, untreated",beyond,"Gaussian process, same knowledge",0.21743
