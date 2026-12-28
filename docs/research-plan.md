@@ -156,7 +156,7 @@ For a query $x$ and observation $i$, let $\delta_i(x)\ge0$ be the most that the 
 \big|f(X_i)-f(x)-g^\top(X_i-x)\big|\le\delta_i(x),\qquad \Vert g\Vert\le G .
 ```
 
-With curvature bounded by $M$, this is $\delta_i=\tfrac M2\Vert X_i-x\Vert^2$. A categorical mismatch adds a penalty. A user-defined distance can be used once it is scaled to the units of $Y$. Energy now has units and a meaning: the distortion an observation can cause.
+With curvature bounded by $M$, this is $\delta_i=\tfrac M2\Vert X_i-x\Vert^2$. A categorical mismatch adds a penalty. A user-defined distance can be used once it is scaled to the units of $Y$. This mismatch now has units and a meaning: the distortion an observation can cause. It is a narrower thing than the energy of section 1, which is a cost on a whole configuration ([section 8.8](#88-correction-what-energy-and-entropy-mean)).
 
 The covariate differences $X_i-x$ are structural. Combining them into one distance uses A5. Converting that distance to $\delta_i$ uses A4.
 
@@ -440,13 +440,28 @@ Each dataset gets a named source, licence, split rule, loss and margin before th
 
 A development round on real data ran the prototype through [five levels](../experiments/README.md) with 33 predictions committed in advance. 22 held. It supports no confirmatory claim, and its datasets now count as development data. Section 8.6 therefore needs new datasets before the final run. The round changes the plan in seven ways.
 
-1. **The claim is about knowledge.** Numeric methods given the same knowledge did better than the energy form in 7 of 11 tests and worse in 4. In the physics tests the two are nearly the same calculation. H2 becomes the working position, and a paper that credits energy would need new evidence.
+1. **The claim is about knowledge.** Numeric methods given the same knowledge did better than the energy form in 7 of 11 tests and worse in 4. In the physics tests the two are nearly the same calculation. H2 becomes the working position for energies that are fixed in advance, and a paper that credits energy would need new evidence.
 2. **No claim for the weights yet.** EEPM usually tied good methods, beat none of them clearly and sometimes lost. The designs of 8.3 with irregular data and unequal visits are where it could still earn one.
-3. **Entropy is on probation in regression.** Given visit counts it added nothing. It mattered in option pricing when the reference was equal weights, where quadratic distance did much worse. That was found afterwards and needs its own registered test.
+3. **Entropy of the weights is on probation in regression.** Given visit counts it added nothing. It mattered in option pricing when the reference was equal weights, where quadratic distance did much worse. That was found afterwards and needs its own registered test.
 4. **Equal weights are not always the weak choice.** As a reference for option prices they beat past returns on both S&P 500 lists, which are too close in time to count as two tests. Section 5 already treats that as something to test, and this is the first result against the premise.
 5. **A constraint can be true in theory and false in the file.** Homogeneity raised error in the Italian budget data at least partly because the recorded budgets jump in 1979. Every constraint now gets a check for breaks in the data before it is called true.
 6. **Rivals need the same care as the estimator.** Two apparent wins for energy came from a badly tuned competitor. Benchmarks will include every competitor at its default settings as well as tuned, and simple transformations such as logs.
 7. **Solvers must prove their answers.** A general convex solver reported success on a wrong entropy solution. The duality gap required in phase 3 now applies to every entropy problem as well.
+
+### 8.8 Correction: what energy and entropy mean
+
+The brief defines energy as the cost of a configuration or a transformation, and entropy as the logarithm of the number of accessible configurations. The prototype used narrower meanings, and the first round was read as if they were the same.
+
+| | Brief | Prototype |
+|---|---|---|
+| State | A whole configuration, outcome included | One row of covariates, without the outcome |
+| Energy | Cost of the configuration | Distance between two rows |
+| Prediction | The configuration with the lowest cost, or the set of cheap ones | A weighted average of past outcomes |
+| Entropy | Log of the number of accessible configurations | Spread of the weights over rows |
+
+Three parts of the first round are closer to the brief: the deformation energy for digits, which searches over hidden moves of the image; the option prices, where an energy over final prices is learned; and the simulations in section 1. The prototype is one special case, in which the hidden question is which past row this case resembles.
+
+So the first round says little about the main idea. It shows that a *fixed* distance does not beat numeric methods given the same knowledge. It does not show whether a *learned* energy over outcomes would, and it used entropy over outcomes only in option pricing. This is no promise that the wider idea wins. With one outcome on a grid, a learned energy is a conditional density model, which statistics already has. How the plan should change is being worked out.
 
 ---
 

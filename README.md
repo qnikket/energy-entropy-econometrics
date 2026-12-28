@@ -38,7 +38,7 @@ Five levels, from handwritten digits to a job-training experiment. The [33 predi
 </picture>
 
 - **Knowledge can pay a lot.** Knowing the law cut the error on mercury vapour pressure beyond the data from 37 to 8%.
-- **We saw no sign that the energy form adds to it.** Numeric methods given the same knowledge did better in seven of the eleven tests above and worse in four.
+- **We saw no sign that energy, in the narrow form tested, adds to it.** Numeric methods given the same knowledge did better in seven of the eleven tests above and worse in four. Energy here was a fixed distance or a known formula. An energy *learned* over whole outcomes was tried only in option pricing, so that question is [still open](docs/research-plan.md#88-correction-what-energy-and-entropy-mean).
 - **Wrong knowledge is risky.** It lost to the best method without knowledge in all eleven, sometimes by a factor of ten or more.
 - **The optimized weights never clearly beat a good method, and sometimes lost.** Visit counts mattered far more: using them cut the error in average earnings by 25% for EEPM and 29% for local linear regression.
 - **Equal weights did better than expected.** As a starting point for pricing options they beat past returns on both S&P 500 lists, which are two months apart, and lost slightly on crude oil.
