@@ -1,0 +1,6 @@
+lending_club: 129950 loans, 22 cells
+                       seen  expected_from_ways  excess  own_error  alarms_at_false_targets  spread_of_false_targets  standard_scores_out  rank_among_false
+method                                                                                                                                                     
+counting             3520.0            3444.211   0.044      0.024                    0.309                    0.064                0.617             0.245
+bunching polynomial  3520.0            3444.211   0.314      0.109                    0.011                    0.118                2.678             0.000
+density jump         3520.0            3444.211   0.091      0.019                    0.723                    0.122                0.723             0.213

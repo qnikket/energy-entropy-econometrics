@@ -1,0 +1,13 @@
+
+coarse rows differ, step: true step 0.223, true share above 0.5296, 60 literatures
+                     step_bias  step_miss  step_covered   alarm  share_bias  share_miss  share_covered
+method                                                                                                
+every digit known       0.0106     0.0556        0.9667  1.0000      0.0031      0.0113         0.9333
+counting the ways       0.0116     0.0646        0.9333  0.9667      0.0034      0.0119         0.9167
+counting, one curve     0.0251     0.0680        0.9000  0.9833      0.0056      0.0126         0.8833
+no fix                  0.1891     0.1973        0.1333  1.0000      0.0408      0.0426         0.1000
+drop s<37               0.0009     0.0641        0.9667  0.9167      0.0085      0.0167         0.9167
+smallest error          0.2436     0.2492        0.0167  1.0000      0.0525      0.0537         0.0167
+uniform                -0.0322     0.0607        0.9000  0.9333     -0.0058      0.0120         0.9500
+zda                    -0.0110     0.0591        0.9333  0.9500     -0.0010      0.0129         0.9167
+dsr                     0.0073     0.0644        0.8833  0.9667      0.0025      0.0146         0.9000

@@ -1,0 +1,13 @@
+
+a quarter of the rows: true step 0.223, true share above 0.5363, 60 literatures
+                     step_bias  step_miss  step_covered   alarm  share_bias  share_miss  share_covered
+method                                                                                                
+every digit known      -0.0167     0.1141        0.9500  0.5167     -0.0022      0.0248         0.9000
+counting the ways      -0.0104     0.1164        0.9333  0.4667     -0.0014      0.0221         0.9500
+counting, one curve    -0.0102     0.1163        0.9333  0.4333     -0.0014      0.0222         0.9500
+no fix                  0.1657     0.1978        0.7167  0.9167      0.0360      0.0430         0.6833
+drop s<37              -0.0384     0.1408        0.9333  0.2833     -0.0073      0.0317         0.9500
+smallest error          0.1801     0.2091        0.6500  0.9333      0.0364      0.0436         0.6833
+uniform                -0.0506     0.1095        0.9000  0.3667     -0.0101      0.0240         0.9500
+zda                    -0.0320     0.1146        0.9167  0.5000     -0.0052      0.0256         0.9167
+dsr                    -0.0206     0.1209        0.8833  0.4500     -0.0022      0.0283         0.9167

@@ -1,0 +1,6 @@
+test,claim,passed,evidence
+4,Right cause in 95% of the pure worlds,True,"cheaper 98.5%, more ways 98.0%"
+4,Intervals cover the true pull 93-97% of the time,True,95.6% of 800
+4,Ties Poisson regression with an offset,True,largest gap 8e-15
+4,Merging slices keeps the answer,True,"average price 0.0401 fine, 0.0401 merged, 0.0400 true; 0.0217 when thickness is ignored"
+4,Particle intervals cover the truth 93-97% of the time,True,"96.5%, merged 97.0%"

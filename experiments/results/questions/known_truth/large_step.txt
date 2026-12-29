@@ -1,0 +1,13 @@
+
+large step: true step 0.405, true share above 0.5821, 60 literatures
+                     step_bias  step_miss  step_covered  alarm  share_bias  share_miss  share_covered
+method                                                                                               
+every digit known       0.0036     0.0552        0.9500    1.0      0.0016      0.0122         0.9333
+counting the ways       0.0003     0.0604        0.9333    1.0      0.0000      0.0110         0.9667
+counting, one curve     0.0003     0.0604        0.9333    1.0      0.0000      0.0110         0.9667
+no fix                  0.1481     0.1586        0.3000    1.0      0.0313      0.0334         0.2667
+drop s<37              -0.0174     0.0678        0.9667    1.0     -0.0032      0.0145         0.9667
+smallest error          0.1423     0.1516        0.3167    1.0      0.0291      0.0314         0.4000
+uniform                -0.0759     0.0908        0.7000    1.0     -0.0152      0.0185         0.7333
+zda                    -0.0384     0.0680        0.8667    1.0     -0.0066      0.0139         0.8667
+dsr                    -0.0049     0.0649        0.8667    1.0     -0.0006      0.0138         0.9000

@@ -1,0 +1,5 @@
+test,claim,passed,evidence
+11,Runs on all ten tables with no hand setting,True,10 of 10
+11,Level or better than a changing-width regression on 4 of the 6 larger tables,True,"6 of 6: bwght, crime1, k401k, twoyear, smoke, mroz"
+11,Within 1% of the best of six rivals on 4 of the 6 larger tables,True,"5 of 6: bwght, k401k, twoyear, smoke, mroz"
+11,Error of the average within 3% of the textbook regression,True,"-1.2% on average, +1.6% at worst (gpa1)"

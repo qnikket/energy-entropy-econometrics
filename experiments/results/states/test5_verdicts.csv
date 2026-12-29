@@ -1,0 +1,5 @@
+test,claim,passed,evidence
+5,Beats equal cells in 90% of worlds,True,100.0%; average miss 0.0025 against 0.1591
+5,Miss below a quarter of 'nothing changes',True,0.0025 against 0.0527
+5,Catches a sudden doubling of the ways in 70%,True,"caught 83.5%, false alarms 4.5%"
+5,Mercury pressure at 320-360 C within 5%,True,"largest miss 1.0%; energy cost 59.9 kJ/mol; log line in plain temperature misses by 61%, no ways by 96%"

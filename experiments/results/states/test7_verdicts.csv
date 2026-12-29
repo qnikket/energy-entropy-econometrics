@@ -1,0 +1,5 @@
+test,claim,passed,evidence
+7,.300 at 10-66 at-bats is explained by the ways,True,"128 seasons, 111 expected from 6.3 times the usual ways, 10 if the ways are ignored"
+7,.299 at 67-199 at-bats is explained by the ways,True,"24 seasons, 27 expected from 1.30 times the usual ways"
+7,The ways fit at least 85% of the other averages checked in the two lower groups,True,92% of 26 within 95% error
+7,At 200+ the verdict at .300 does not depend on the curve,True,"usual: 62 seen, 40 expected, z 3.5; one more bend: 62 seen, 41 expected, z 3.3"

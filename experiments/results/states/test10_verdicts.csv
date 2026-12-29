@@ -1,0 +1,4 @@
+test,claim,passed,evidence
+10,Same answers and same error bars after the data are gone,True,"largest change 0e+00; file 510 kB, table 319 kB"
+10,Within 2% of the best rival on average,True,"+0.01% on average, +1.48% at worst (part-time from everything)"
+10,The order of the columns hardly matters (within 2%),True,"0.00% at worst (pay, schooling hidden for the young)"

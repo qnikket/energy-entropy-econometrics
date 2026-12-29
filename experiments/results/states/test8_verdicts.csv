@@ -1,0 +1,3 @@
+test,claim,passed,evidence
+8,"The two usual measures clearly disagree in at least 3 of 15 comparisons, and the page warns",True,3 of 15
+8,The pull at equal totals agrees with a log-linear model in at least 12 of 15,False,10 of 15

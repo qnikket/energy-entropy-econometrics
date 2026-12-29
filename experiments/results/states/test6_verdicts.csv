@@ -1,0 +1,6 @@
+test,claim,passed,evidence
+6,Right number of states in 90% at moderate noise,True,noise 15: 97% and 100%; noise 25: 37% and 98%
+6,One state for a single hump in 95%,True,"bell 100.0%, fat 100.0%, flat 97.5%, skewed 100.0%"
+6,Held-out score level with a mixture (within 2% on average),True,"+0.9% on average, +2.3% at worst"
+6,Old Faithful has two states,True,"2 states, night codes left out; a short one was followed by a long one 104 of 104 times"
+6,Old Faithful: held-out score level with the best ordinary method (within 2%),True,"system 2.405, one logit per cut 2.485, two-state chain 2.578, regression, free shape 3.459, regression 3.533"

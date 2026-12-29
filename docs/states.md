@@ -80,19 +80,27 @@ Each $c_j$ has single terms, bends and pair terms in the earlier columns. Each $
 - **Numbers start as a straight valley**, which is ordinary regression. Bends, uneven widths, extra valleys and pile-ups are added only when held-out rows ask for them.
 - **Visits count more the more there are.** Where rows repeat, the chance is $(n_s + a p_s) / (N + a)$. Here $p_s$ comes from the energy, and $a$ is picked on held-out rows.
 - **No equal chances are assumed**, not at the start and not as a goal. Shannon entropy does favour equal weights, so room is reported and never maximized.
-- **Error bars** come from reweighting rows, groups or blocks of time. They are saved with the system, so the table can be deleted.
-- **The order of the columns** matters a little with finite data. Test 10 measures how much.
+- **Error bars** come from reweighting rows, groups or blocks of time, with the shape of the model held as chosen. They are saved with the system, so new questions can be asked without the table.
+- **The saved file is not a way to protect privacy.** It holds no rows as such, but where every column is a label it can hold the number of rows at every place. It is not smaller than the table either.
+- **The order of the columns** matters with finite data, so a few orders are tried on held-out rows.
 
 ## What is not new
 
-- With a known count, the split is a Poisson regression with an offset.
-- Cells with pair energies are a log-linear model, called an Ising or Potts model in physics.
-- Observed over expected is called lift, or mutual information.
-- Energy landscapes are built from data in neuroscience, and counting ways explains species patterns in ecology.
-- Whether marriage sorting rose or only the totals changed is a live dispute between those same two measures.
-- Comparing what happened with what many ways predict is close to bunching estimators in public finance.
+**The split.** With a known count it is a Poisson regression with an offset. Where a cell can only be seen through rounding, it is a composite link model ([Thompson and Baker 1981](https://doi.org/10.2307/2346381)) or the likelihood for grouped data of [Turnbull (1976)](https://doi.org/10.1111/j.2517-6161.1976.tb01597.x). So where the count is right, a tie with those models is the best that can happen. Splitting a change into two parts is the business of Kitagawa, Oaxaca and Blinder, and of shift-share.
 
-What may be new is putting this in one object, built from an ordinary table with no settings to choose, that answers many questions and refuses to name a cause when the count is missing. The tests are there to find out whether that is worth anything.
+**Counting ways to explain piles.** This has been done several times, one case at a time:
+
+- Round percentages in election results: [Johnston, Schroder and Mallawaaratchy (1995)](https://doi.org/10.1080/00031305.1995.10476166) on simple fractions in general, [Kobak, Shpilkin and Pshenichnikov (2016)](https://doi.org/10.1214/16-aoas904) and [Rozenas (2017)](https://doi.org/10.2139/ssrn.2934485) on votes.
+- .300 hitters in baseball: [Pope and Simonsohn (2011)](https://doi.org/10.1177/0956797610391098), and the replies from baseball researchers.
+- Rounded t-statistics: [Kranz and Pütz (2022)](https://doi.org/10.1257/aer.20210121).
+- Unchanged share prices: [Onnela, Töyli and Kaski (2009)](https://doi.org/10.1016/j.physa.2008.10.014) and [La Spada, Farmer and Lillo (2011)](https://arxiv.org/abs/1009.2329).
+- Bunching in public finance compares what happened with a smooth curve. [Blomquist and others (2021)](https://doi.org/10.1086/714446) show that without outside information the pile alone does not settle the cause, which is the same point as statement 1.
+
+**One model of a whole table.** Building the chance of a row one column at a time is a Bayesian network with a full order, also called an autoregressive density model. Sequential imputation and most makers of synthetic data work that way. Close relatives are NRGBoost (energy-based trees), adversarial random forests, sum-product networks and TabularARGN. Networks trained beforehand on millions of made-up tables, such as TabPFN, answer many questions about a table without being trained on it.
+
+**The rest.** Cells with pair energies are a log-linear model, called an Ising or Potts model in physics. Observed over expected is called lift, or mutual information. Room in use is a Hill number. The dial is the Clausius–Clapeyron relation. Energy landscapes are built from data in neuroscience, and counting ways explains species patterns in ecology. Whether marriage sorting rose or only the totals changed is a live dispute between two measures of pull.
+
+**What is left.** One saved object, built from an ordinary table with no settings to choose, that answers many questions about as well as a good model built for each, and that refuses to name a cause when nobody can count the ways. And a habit: ask for the count first. The [four questions](../experiments/questions) test whether that habit changes answers people care about.
 
 ## What it cannot do
 

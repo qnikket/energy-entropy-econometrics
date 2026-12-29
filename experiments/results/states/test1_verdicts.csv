@@ -1,0 +1,6 @@
+test,claim,passed,evidence
+1,"No count, no cause",True,named a cause in 0 of 200 identical pairs
+1,"With the count, both twins get the right cause",True,0 wrong of 400
+1,Finer cutting changes nothing,True,largest change 0e+00
+1,New totals alone never look like pull,True,largest change in pull 1e-12; warned in 157 of 200 worlds
+1,Impossible counts are refused,True,3 of 3
