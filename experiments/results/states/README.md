@@ -14,3 +14,4 @@ Known faults of the first run:
 - **Test 7**: "10 seasons if the ways are ignored" is unfair to the usual method. A smooth histogram expects about 17.
 - **Test 10**: on the two questions with empty cells, the rivals learned from damaged tables and the system from the full one.
 - **Test 1**: "no count, no cause" cannot fail. It checks the code, not the idea. The argument is the short proof in `docs/states.md`.
+- **Test 10, still true of the latest run:** the rivals see each row emptied only once, and the trees are not told that slices of pay have an order. The contest in `experiments/questions/` repairs both.

@@ -231,6 +231,24 @@ def ranks(y):
     return lambda v: norm.ppf(middle(v) / (len(a) + 1)), lambda c: norm.ppf(after(c) / (len(a) + 1))
 
 
+def in_steps(X, v, Q, t, labels, amount):
+    """An outcome with a large pile-up, such as no spending: first whether, then how much.
+
+    `labels` answers with the chance of every slice, `amount` with a smooth curve cut into the slices. When ten values
+    or fewer are left, they are labels.
+    """
+    value, n = np.unique(v, return_counts=True)
+    if len(value) <= 10:
+        return labels(X, np.searchsorted(t.cuts, v), Q)
+    if n.max() < 0.1 * len(v):
+        return amount(X, v, Q)
+    pile = value[n.argmax()]
+    p = labels(X, (v == pile).astype(int), Q)[:, 1]
+    P = (1 - p)[:, None] * in_steps(X[v != pile], v[v != pile], Q, t, labels, amount)
+    P[:, np.searchsorted(t.cuts, pile)] += p
+    return P
+
+
 def tabpfn(name, repeat):
     import torch
     from tabpfn import TabPFNClassifier, TabPFNRegressor
@@ -238,47 +256,65 @@ def tabpfn(name, repeat):
     torch.set_num_threads(1)
     for q in QUESTIONS:
         train, t, x, hidden, z, test = job(name, repeat, q)
-        x = hidden[0] if hidden else x  # it learns from its context, so it is shown rows like the ones it will meet
-        both = pd.concat([x, z], ignore_index=True)
-        text = [i for i, c in enumerate(both) if not pd.api.types.is_numeric_dtype(both[c])]
-        for i in text:
-            code = pd.factorize(both.iloc[:, i], sort=True)[0].astype(float)
-            both[both.columns[i]] = np.where(code < 0, np.nan, code)
-        A, B = both.iloc[: len(x)].to_numpy(float), both.iloc[len(x) :].to_numpy(float)
-        same = dict(device="cpu", ignore_pretraining_limits=True, categorical_features_indices=text or None, random_state=0)
-        labels = lambda: TabPFNClassifier(model_path=f"{WEIGHTS}/tabpfn-v2-classifier.ckpt", n_estimators=4, **same)  # noqa: E731
+        text = [i for i, c in enumerate(x) if not pd.api.types.is_numeric_dtype(x[c])]
+        codes = {i: {v: float(j) for j, v in enumerate(sorted({*x.iloc[:, i].dropna(), *z.iloc[:, i].dropna()}))} for i in text}
+
+        def ready(d):
+            return np.stack([d.iloc[:, i].map(codes[i]) if i in codes else d.iloc[:, i] for i in range(d.shape[1])], 1).astype(float)
+
+        same = dict(device="cpu", ignore_pretraining_limits=True, categorical_features_indices=text or None, random_state=0, n_estimators=4)
+
+        def labels(X, k, Q):
+            if len(np.unique(k)) == 1:
+                return np.eye(t.many)[np.full(len(Q), k[0])]
+            m = TabPFNClassifier(model_path=f"{WEIGHTS}/tabpfn-v2-classifier.ckpt", **same).fit(X, k)
+            return _place(m.predict_proba(Q), m.classes_, t.many)
+
+        def curve(X, v, Q, read):
+            f, at = read(v)
+            o = TabPFNRegressor(model_path=f"{WEIGHTS}/tabpfn-v2-regressor.ckpt", **same).fit(X, f(v)).predict(Q, output_type="full")
+            cuts = torch.tensor(np.tile(at(t.cuts), (len(Q), 1)), dtype=o["logits"].dtype)
+            return _by_cut(np.asarray(o["criterion"].cdf(o["logits"], cuts), float))
+
+        k = t.code(train)
         if t.many <= 10:
-            m = labels().fit(A, t.code(train))
-            P = _place(m.predict_proba(B), m.classes_, t.many)
+            answer = labels
+            y = k
         elif t.text:
             raise ValueError("more than ten labels")
         else:
-            y, k = train[t.column].to_numpy(float), t.code(train)
-
-            def curve(X, v, Q, read):
-                value, n = np.unique(v, return_counts=True)
-                if n.max() >= 0.1 * len(v):  # a large pile-up, such as no spending: first whether, then how much
-                    pile = value[n.argmax()]
-                    p = labels().fit(X, v == pile).predict_proba(Q)[:, [1]]
-                    P = (1 - p) * curve(X[v != pile], v[v != pile], Q, read)
-                    P[:, np.searchsorted(t.cuts, pile)] += p[:, 0]
-                    return P
-                f, at = read(v)
-                m = TabPFNRegressor(model_path=f"{WEIGHTS}/tabpfn-v2-regressor.ckpt", n_estimators=4, **same)
-                o = m.fit(X, f(v)).predict(Q, output_type="full")
-                cuts = torch.tensor(np.tile(at(t.cuts), (len(Q), 1)), dtype=o["logits"].dtype)
-                return _by_cut(np.asarray(o["criterion"].cdf(o["logits"], cuts), float))
-
+            y = train[t.column].to_numpy(float)
+            reads = [
+                lambda X, v, Q, read=read: in_steps(X, v, Q, t, labels, lambda a, b, c: curve(a, b, c, read)) for read in (amounts, ranks)
+            ]
             # it answers with a smooth curve, which pile-ups spoil, so it may read ranks instead of amounts
-            out = np.random.default_rng(0).permutation(len(y)) % 5 == 0
-            tried = [(t.loss(curve(A[~out], y[~out], A[out], read), k[out]).mean(), i) for i, read in enumerate((amounts, ranks))]
-            print("TabPFN reads", ("amounts", "ranks")[min(tried)[1]])
-            P = curve(A, y, B, (amounts, ranks)[min(tried)[1]])
-        yield q, t, P, test
+            A, out = ready((hidden or [x])[0]), np.random.default_rng(0).permutation(len(y)) % 5 == 0
+            tried = [t.loss(read(A[~out], y[~out], A[out]), k[out]).mean() for read in reads]
+            print("TabPFN reads", ("amounts", "ranks")[int(np.argmin(tried))])
+            answer = reads[int(np.argmin(tried))]
+        # it learns from its context, so it is shown rows like the ones it will meet, and the five answers are averaged
+        yield q, t, np.mean([answer(ready(d), y, ready(z)) for d in hidden or [x]], axis=0), test
+
+
+def better_form(t, y, k, out, labels, average):
+    """Slices as labels, or an average plus the shape of the misses: whichever did better on the held-out fifth.
+
+    Labels are told nothing about the order of the slices. The average is, but its shape is the same everywhere.
+    Both arguments return the chances for the rows asked and for the held-out rows.
+    """
+    P, held_out = labels()
+    if t.text or t.many <= 10:
+        return P
+    f = long_tail(y)
+    F, by_average = average(f(np.tile(y, len(k) // len(y))), f(t.cuts))
+    scores = t.loss(held_out, k[out]).mean(), t.loss(_by_cut(by_average), k[out]).mean()
+    print("form:", "labels" if scores[0] <= scores[1] else "average and shape")
+    return P if scores[0] <= scores[1] else _by_cut(F)
 
 
 def catboost(name, repeat):
-    from catboost import CatBoostClassifier
+    from catboost import CatBoostClassifier, CatBoostRegressor
+    from rivals import average_and_shape
 
     for q in QUESTIONS:
         train, t, x, hidden, z, test = job(name, repeat, q)
@@ -288,33 +324,30 @@ def catboost(name, repeat):
         for c in text:
             X[c], Z[c] = X[c].fillna("empty").astype(str), Z[c].fillna("empty").astype(str)
         out = np.tile(np.random.default_rng(0).permutation(len(x)) % 5 == 0, copies)
-        best = None
-        for depth in (3, 5, 7):
-            for leaf in (1, 20):
-                m = CatBoostClassifier(
-                    loss_function="MultiClass",
-                    depth=depth,
-                    l2_leaf_reg=3 if leaf == 1 else 20,
-                    learning_rate=0.06,
-                    iterations=600,
-                    od_type="Iter",
-                    od_wait=40,
-                    random_seed=0,
-                    thread_count=1,
-                    verbose=False,
-                    allow_writing_files=False,
-                    cat_features=text,
-                    classes_count=t.many,
-                )
-                m.fit(X[~out], K[~out], eval_set=(X[out], K[out]))
-                loss = m.get_best_score()["validation"]["MultiClass"]
-                if best is None or loss < best[0]:
-                    best = loss, m.get_best_iteration() + 1, m.get_params()
-        params = best[2] | dict(iterations=max(best[1], 5))
-        for gone in ("od_type", "od_wait"):
-            params.pop(gone, None)
-        m = CatBoostClassifier(**params).fit(X, K)
-        yield q, t, m.predict_proba(Z), test
+        fixed = dict(learning_rate=0.06, random_seed=0, thread_count=1, verbose=False, allow_writing_files=False, cat_features=text)
+
+        def tuned(kind, y):
+            """The model that did best on the held-out fifth, and its settings with the number of rounds it stopped at."""
+            best = None
+            for depth in (3, 5, 7):
+                for penalty in (3, 20):
+                    size = fixed | dict(depth=depth, l2_leaf_reg=penalty)
+                    m = kind(iterations=600, od_type="Iter", od_wait=40, **size).fit(X[~out], y[~out], eval_set=(X[out], y[out]))
+                    loss = next(iter(m.get_best_score()["validation"].values()))
+                    if best is None or loss < best[0]:
+                        best = loss, m, size | dict(iterations=max(m.get_best_iteration() + 1, 5))
+            return best[1:]
+
+        def labels():
+            kind = lambda **o: CatBoostClassifier(loss_function="MultiClass", classes_count=t.many, **o)  # noqa: E731
+            m, size = tuned(kind, K)
+            return kind(**size).fit(X, K).predict_proba(Z), m.predict_proba(X[out])
+
+        def average(y, cuts):
+            size = tuned(CatBoostRegressor, y)[1]
+            return average_and_shape(lambda a, b, c: CatBoostRegressor(**size).fit(a, b).predict(c), X, y, Z, cuts, copies)
+
+        yield q, t, better_form(t, train[t.column].to_numpy(), K, out, labels, average), test
 
 
 def _tuned_logits(A, K, B, t, copies=1):
@@ -360,8 +393,10 @@ def _plain(name, repeat, method):
                         a[c] = np.log1p(a[c])
         A, B = r.matrix(*prep)
         if method == "trees":
-            P = r.tuned_trees(A, K.astype(float), B, np.arange(t.many - 1) + 0.5, copies)[0]
-            yield q, t, _by_cut(P), test
+            out = np.tile(np.random.default_rng(0).permutation(len(x)) % 5 == 0, copies)
+            labels = lambda: [_by_cut(F) for F in r.tuned_trees(A, K.astype(float), B, np.arange(t.many - 1) + 0.5, copies)]  # noqa: E731
+            average = lambda y, cuts: r.tuned_average(A, y, B, cuts, copies)  # noqa: E731
+            yield q, t, better_form(t, train[t.column].to_numpy(), K, out, labels, average), test
         elif method == "logit with bends":
             A, B = r.bent(A, B)
             P = _tuned_logits(A, K, B, t, copies)
@@ -413,23 +448,25 @@ def nrgboost(name, repeat):
     column = TABLES[name][2]
     t = Target(train, column)
     fixed = dict(shrinkage=0.15, num_threads=1, num_model_samples=20_000)
-    best = None
-    for leaves in (16, 64, 256):
-        size = dict(max_leaves=leaves, max_ratio_in_leaf=2)
+    y = train[column] if t.text else train[column].to_numpy(float)
+
+    def grow(leaves):
+        """Held-out loss, number of trees and size. More trees are tried where the last ones still helped."""
+        size, tried = dict(max_leaves=leaves, max_ratio_in_leaf=2), []
         for most, steps in ((60, (5, 10, 20, 40, 60)), (200, (80, 100, 120, 150, 200))):
-            if most == 200 and best[1:] != (60, size):
-                break  # more trees are tried only where the last ones still helped
             m = NRGBooster.fit(Dataset(full[~out], num_bins=64), fixed | size | dict(num_trees=most), seed=0)
-            for rounds in steps:
-                loss = t.loss(_bins(m, full[out], column, t, rounds), t.code(train[out])).mean()
-                if best is None or loss < best[0]:
-                    best = loss, rounds, size
+            tried += [(t.loss(_bins(m, full[out], column, t, y[~out], n), t.code(train[out])).mean(), n, size) for n in steps]
+            if min(tried, key=lambda v: v[0])[1] < 60:
+                break
+        return min(tried, key=lambda v: v[0])
+
+    best = min((grow(leaves) for leaves in (16, 64, 256)), key=lambda v: v[0])
     print("NRGBoost size:", *best[1:])
     m = NRGBooster.fit(Dataset(full, num_bins=64), fixed | best[2] | dict(num_trees=best[1]), seed=0)
     for q in QUESTIONS:
         _, t, _, _, z, test = job(name, repeat, q)
         if q != "cells empty":
-            yield q, t, _bins(m, ready(z), t.column, t), test
+            yield q, t, _bins(m, ready(z), t.column, t, train[t.column].to_numpy()), test
             continue
         # empty cells: ten starts from other rows, then five rounds of drawing each empty cell from the model itself
         rng = np.random.default_rng([repeat, 9])
@@ -449,7 +486,7 @@ def nrgboost(name, repeat):
                 for c, at in [*gaps.items(), (t.column, np.arange(len(d)))]:
                     if len(at):
                         d = _redraw(m, d, c, at, rng, levels)
-            P = P + _bins(m, d, t.column, t)
+            P = P + _bins(m, d, t.column, t, train[t.column].to_numpy())
         yield q, t, P / 10, test
 
 
@@ -468,20 +505,20 @@ def _borders(m, column):
     return b / 10 ** m.transform.fixed_point_digits.get(column, 0)
 
 
-def _bins(m, d, column, t, rounds=None):
+def _bins(m, d, column, t, y, rounds=None):
     p = _raw(m, d, column, rounds)
     if t.text:
         names = list(d[column].cat.categories)
         return p[:, [names.index(v) for v in t.values]]
-    b = _borders(m, column)
     F = np.c_[np.zeros(len(p)), np.cumsum(p, 1)]
-    return _by_cut(np.stack([_at(c, b, F) for c in t.cuts], 1))
+    return _by_cut(np.stack([F[:, i] + w * (F[:, i + 1] - F[:, i]) for i, w in _at(t.cuts, _borders(m, column), y)], 1))
 
 
-def _at(c, b, F):
-    i = int(np.clip(np.searchsorted(b, c, side="right") - 1, 0, len(b) - 2))
-    w = np.clip((c - b[i]) / max(b[i + 1] - b[i], 1e-300), 0, 1)
-    return F[:, i] + w * (F[:, i + 1] - F[:, i])
+def _at(cuts, b, y):
+    """For every cut: its bin, and the share of the bin's training rows (not of its width) that lie below the cut."""
+    find = lambda v: np.clip(np.searchsorted(b, v, "right") - 1, 0, len(b) - 2)  # noqa: E731
+    bins = find(y)
+    return [(i, (y[bins == i] <= c).mean() if (bins == i).any() else 0.5) for c, i in zip(cuts, find(cuts))]
 
 
 def _redraw(m, d, column, at, rng, levels):
@@ -630,8 +667,13 @@ def read(store=STORE):
     print(pd.DataFrame(dict(best=who, behind=behind, share=share["system"].round(2))).to_string())
     either = mean[["catboost", "trees"]].min(axis=1)
     apart = (mean["system"] / either - 1).mean()
+    of_gain = (mean["system"] - either).sum() / (mean["shares only"] - either).sum()
     lines = [
-        ("4a runs on all ten", d[d.method == "system"].table.nunique() == len(TABLES), "see the README for the first try"),
+        (
+            "4a runs on all ten",
+            d[d.method == "system"].table.nunique() == len(TABLES),
+            "on the first try it ran out of memory on four, see the README",
+        ),
         (
             "4b share of the possible gain 85% or more",
             share.loc[known, "system"].mean() >= 0.85,
@@ -650,7 +692,7 @@ def read(store=STORE):
         (
             "4d within 1% of the better of CatBoost and tuned trees",
             bool(apart <= 0.01),
-            f"{apart:+.2%}, {(either - mean['system']).sum() / (mean['shares only'] - either).sum():+.1%} of their gain",
+            f"behind by {apart:.2%} of their score, {of_gain:.1%} of their gain (a minus sign: ahead)",
         ),
     ]
     print("\nPass lines")

@@ -94,6 +94,23 @@ def _with_own_shape(m, e, cuts):
     return np.stack([stats.norm.cdf((c - m[:, None] - e) / width).mean(1) for c in cuts], 1), m
 
 
+def average_and_shape(fit, X, y, Xq, cuts, copies=1):
+    """An average from any method, with the shape of its held-out misses around it.
+
+    Returns the chances of being at or below each cut, for the rows asked and for a held-out fifth (fold 0, the same
+    rows that `tuned_trees` holds out). With stacked copies, all copies of a row share a fold, and only the misses of
+    the emptied copies count, because those are the rows to come.
+    """
+    n = len(y) // copies
+    fold = np.tile(np.random.default_rng(0).permutation(n) % 5, copies)
+    m = np.empty(len(y))
+    for f in range(5):
+        m[fold == f] = fit(X[fold != f], y[fold != f], X[fold == f])
+    e, alike = y - m, np.arange(len(y)) >= (n if copies > 1 else 0)
+    held_out = _with_own_shape(m[fold == 0], e[alike & (fold != 0)], cuts)[0]
+    return _with_own_shape(fit(X, y, Xq), e[alike], cuts)[0], held_out
+
+
 def free_shape(X, y, Xq, cuts):
     """The usual regression, with the shape of the misses taken from the data instead of a bell curve."""
     line = lambda a, b, c: c @ np.linalg.lstsq(a, b, rcond=None)[0]  # noqa: E731
@@ -149,6 +166,7 @@ def tuned_trees(X, y, Xq, cuts, copies=1):
     """Boosted trees on the slices. Size, speed and number of rounds are chosen on held-out training rows.
 
     When the rows are stacked in several copies, all copies of a row stay on the same side of the split.
+    Returns the chances of being at or below each cut, for the rows asked and for the held-out fifth.
     """
     k = np.searchsorted(cuts, y)
     fold = np.tile(np.random.default_rng(0).permutation(len(y) // copies) % 5 == 0, copies)
@@ -164,10 +182,28 @@ def tuned_trees(X, y, Xq, cuts, copies=1):
                 loss = -np.log(np.maximum(P[np.arange(len(at)), at], 1e-4)).mean()
                 if loss < low:
                     low, best = loss, dict(max_leaf_nodes=leaves, min_samples_leaf=leaf, max_iter=rounds)
+                    held_out = np.zeros((len(at), len(cuts) + 1))
+                    held_out[:, m.classes_] = P
     m = HistGradientBoostingClassifier(learning_rate=0.05, early_stopping=False, **best).fit(X[:, 1:], k)
     P = np.zeros((len(Xq), len(cuts) + 1))
     P[:, m.classes_] = m.predict_proba(Xq[:, 1:])
-    return np.cumsum(P, 1)[:, :-1], None
+    return np.cumsum(P, 1)[:, :-1], np.cumsum(held_out, 1)[:, :-1]
+
+
+def tuned_average(X, y, Xq, cuts, copies=1):
+    """Boosted trees for the average, tuned on the same held-out fifth, with the shape of their held-out misses."""
+    fold = np.tile(np.random.default_rng(0).permutation(len(y) // copies) % 5 == 0, copies)
+    best, low = None, np.inf
+    for leaves in (4, 8, 16, 31):
+        for leaf in (20, 80):
+            size = dict(learning_rate=0.05, max_leaf_nodes=leaves, min_samples_leaf=leaf, early_stopping=False)
+            m = HistGradientBoostingRegressor(max_iter=200, **size).fit(X[~fold, 1:], y[~fold])
+            for rounds, v in enumerate(m.staged_predict(X[fold, 1:]), 1):
+                loss = ((y[fold] - v) ** 2).mean()
+                if loss < low:
+                    low, best = loss, size | dict(max_iter=rounds)
+    fit = lambda a, b, c: HistGradientBoostingRegressor(**best).fit(a[:, 1:], b).predict(c[:, 1:])  # noqa: E731
+    return average_and_shape(fit, X, y, Xq, cuts, copies)
 
 
 def boosting(X, y, Xq, cuts):

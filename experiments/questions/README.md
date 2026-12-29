@@ -127,7 +127,8 @@ We do not claim to refute the measure. A finer list can also make trading cheape
 - **The jump at 1.645** in recent papers (33%) survives every fix for rounding but shrinks to between 10 and 27% with a freer curve. We do not rely on it.
 - **Credit.** Dropping errors below 37 units is the rule of Kranz and Pütz's files. `PREDICTIONS.md` credits it to others and stays as it was written.
 - **This page** first showed the more favourable cuts only. The article weights, the trees and the Prosper polynomial were added after the check.
-- **The contest of question 4 was stopped and started again.** An auditor read its code while it ran and found faults that all helped our own system: boosted trees tuned themselves on copies of their own rows, two pile-ups had slices too thin for a smooth curve to hit, and rivals saw too few examples of empty cells. It was stopped at 77 of 270 jobs. Nobody had read a score. The faults are now [tests](../tests/test_contest.py).
+- **The contest of question 4 was stopped twice, and no score had been read either time.** Two audits of its code found faults, and nearly all helped our own system. Boosted trees tuned themselves on copies of their own rows. Two pile-ups had slices too thin for a smooth curve to hit. CatBoost and the trees were not told that the slices have an order. TabPFN could not read ranks and saw one example of emptied rows instead of five. NRGBoost could stop growing too early. All methods concerned were run again. Most of these faults are now [tests](../tests/test_contest.py).
+- **Memory.** On the first try our system ran out of memory on four of the ten tables. The repair changes its answers by less than 0.00001.
 - **Not checked.** The cited papers could not be opened from here. What is said about them comes from abstracts and replication files.
 
 ## Prior art
