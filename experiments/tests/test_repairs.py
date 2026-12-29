@@ -267,3 +267,15 @@ def test_a_real_pile_among_steps_is_still_found():
     s = build(pd.DataFrame(dict(y=y)), draws=5)
     assert list(s.models["y"].piles) == [0.0]
     assert abs(s.share({"y": 0}) - (y == 0).mean()) < 0.01
+
+
+def test_a_column_with_many_labels_works():
+    """28 neighbourhoods in a table of house prices stopped the engine: labels past the twentieth had no fit."""
+    r = np.random.default_rng(0)
+    place = r.integers(0, 28, 900)
+    d = pd.DataFrame(dict(place=[f"p{i:02d}" for i in place], price=100 + 5.0 * place + r.normal(0, 10, 900)))
+    s = build(d, last="price", draws=2)
+    high = s.ask("price", pd.DataFrame(dict(place=["p27", "p00"]))).mean()
+    assert high[0] - high[1] > 80
+    back = s.ask("place", pd.DataFrame(dict(price=[235.0])))
+    assert back.P.shape[1] == 28 and back.P[0, [i for i, v in enumerate(back.values) if v >= "p20"]].sum() > 0.8

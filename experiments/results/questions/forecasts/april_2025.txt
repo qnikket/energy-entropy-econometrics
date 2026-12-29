@@ -1,0 +1,42 @@
+April 2025: 1778 shares, 45944 days before, 40287 after, 8768 on a changed price list
+market swing after / before 0.87 (unchanged lists); tail 7
+price lists after: {0.01: 91, 0.05: 348, 0.1: 6894, 0.5: 988, 1.0: 286, 5.0: 161}
+
+price list changed (8768 share days)
+                               forecast
+method                                 
+counting, prices in use         52.2680
+counting the ways               11.6872
+counting, digits seen after     49.0231
+counting, old price list        46.8348
+as quiet as before              60.3694
+rounded bell curve              10.7153
+logit on step/price             56.6039
+logit on step/price and swing   70.5730
+boosted trees                   68.5492
+
+changed, above 1000 (8233 share days)
+                               forecast
+method                                 
+counting, prices in use         47.6478
+counting the ways               10.4494
+counting, digits seen after     44.8626
+counting, old price list        43.2578
+as quiet as before              57.0086
+rounded bell curve               9.5946
+logit on step/price             51.8531
+logit on step/price and swing   65.9396
+boosted trees                   64.5062
+
+price list unchanged (31519 share days)
+                               forecast
+method                                 
+counting, prices in use        335.7293
+counting the ways              134.3885
+counting, digits seen after    317.2631
+counting, old price list       335.7293
+as quiet as before             281.2555
+rounded bell curve             118.6345
+logit on step/price            296.4055
+logit on step/price and swing  317.4423
+boosted trees                  299.6569

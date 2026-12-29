@@ -1,0 +1,55 @@
+June 2024: 1665 shares, 43028 days before, 39353 after, 15876 on a changed price list
+market swing after / before 0.97 (unchanged lists); tail 4
+price lists after: {0.01: 15876}
+
+price list changed (15876 share days)
+                               forecast
+method                                 
+counting, prices in use        174.4873
+counting the ways               84.8068
+counting, digits seen after    208.1419
+counting, old price list       477.3763
+as quiet as before             373.4650
+rounded bell curve              66.7361
+logit on step/price            197.3949
+logit on step/price and swing  198.3769
+boosted trees                  226.9194
+
+changed, below 50 (4044 share days)
+                               forecast
+method                                 
+counting, prices in use         75.2599
+counting the ways               62.3598
+counting, digits seen after     89.1773
+counting, old price list       299.1447
+as quiet as before             189.3245
+rounded bell curve              48.4684
+logit on step/price            104.1397
+logit on step/price and swing   80.1990
+boosted trees                   84.4501
+
+changed, 50 to 250 (11200 share days)
+                               forecast
+method                                 
+counting, prices in use         90.8845
+counting the ways               21.9090
+counting, digits seen after    113.4573
+counting, old price list       168.2970
+as quiet as before             176.6514
+rounded bell curve              17.8378
+logit on step/price             90.0624
+logit on step/price and swing  113.1010
+boosted trees                  135.5917
+
+price list unchanged (23477 share days)
+                               forecast
+method                                 
+counting, prices in use        191.1787
+counting the ways               40.1920
+counting, digits seen after    194.3234
+counting, old price list       191.1787
+as quiet as before             305.1847
+rounded bell curve              32.9920
+logit on step/price            162.5258
+logit on step/price and swing  225.5389
+boosted trees                  252.6954

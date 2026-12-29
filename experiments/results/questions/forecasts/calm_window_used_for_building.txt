@@ -1,0 +1,29 @@
+no change (early 2024): 1534 shares, 35199 days before, 36212 after, 245 on a changed price list
+market swing after / before 1.29 (unchanged lists); tail 3
+price lists after: {0.05: 244, 0.1: 1}
+
+price list changed (245 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use           3    1.9925  0.0660  0.0000  0.0000
+counting the ways                 3    1.0407  0.0755  0.0095  0.0101
+counting, digits seen after       3    2.0615  0.0660 -0.0000  0.0002
+counting, old price list          3    2.7886  0.0653 -0.0007  0.0025
+as quiet as before                3    2.3863  0.0709  0.0049  0.0072
+rounded bell curve                3    0.7485  0.0784  0.0124  0.0116
+logit on step/price               3    3.2827  0.0657 -0.0003  0.0034
+logit on step/price and swing     3    2.9064  0.0658 -0.0001  0.0038
+boosted trees                     3    2.5092  0.0661  0.0002  0.0050
+
+price list unchanged (35967 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use         349  363.3466  0.0534  0.0000  0.0000
+counting the ways               349  196.2818  0.0579  0.0046  0.0012
+counting, digits seen after     349  377.0373  0.0534  0.0000  0.0000
+counting, old price list        349  363.3466  0.0534  0.0000  0.0000
+as quiet as before              349  518.1112  0.0555  0.0021  0.0007
+rounded bell curve              349  140.8297  0.0597  0.0063  0.0017
+logit on step/price             349  513.2418  0.0543  0.0009  0.0004
+logit on step/price and swing   349  461.2735  0.0536  0.0002  0.0003
+boosted trees                   349  479.4297  0.0538  0.0005  0.0003

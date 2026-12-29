@@ -927,7 +927,7 @@ def build(table, last=None, groups=None, time=False, plain=False, logs=True, dra
             k = col.codes(frame[c])[have]
             place = None if place is None else place[have]
             K, kind, chance = len(col.levels), Steps, None
-            if K <= FREE:
+            if K <= FREE or col.text:  # labels have no order, so there is no valley to fall back on
                 chance, last_step = _fit_steps(s, col, k, K, pick, allowed, fold[have], weights[have], plain, place)
             if col.kind == "steps" and K >= 8:  # many ordered values: one valley over all of them comes first
                 y = np.asarray(frame[c], float)[have]
