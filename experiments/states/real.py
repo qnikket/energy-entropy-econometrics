@@ -332,7 +332,8 @@ def test9():
         gap, error = real[k]
         held += gap > 1.96 * error
         print(
-            f"        {'holds' if gap > 1.96 * error else 'does not hold'}: {text[k]}: {gap:+.3f} (error {error:.3f}); the system says {told[k][0]:+.3f}"
+            f"        {'holds' if gap > 1.96 * error else 'does not hold'}: {text[k]}: {gap:+.3f} (error {error:.3f}); "
+            f"the system says {told[k][0]:+.3f}"
         )
     verdict(9, "Three sentences written beforehand hold on fresh rows", held == 3, f"{held} of 3")
     cuts = np.unique(np.log(slices(train.wage)))
@@ -429,8 +430,6 @@ def _question(job):
     numbers = [j for j in range(1, X.shape[1]) if len(np.unique(X[:, j])) > 10]
     knots = [(j, np.quantile(X[:, j], u)) for j in numbers for u in (0.25, 0.5, 0.75)]
     bend = lambda A: np.hstack([A[:, 1:]] + [np.maximum(A[:, [j]] - at, 0) for j, at in knots])  # noqa: E731
-        [A[:, 1:]] + [np.maximum(A[:, [j]] - np.quantile(X[:, j], u), 0) for j in numbers for u in (0.25, 0.5, 0.75)]
-    )  # noqa: E731
     m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=300)).fit(bend(X), k)
     P = np.zeros((len(Z), len(cuts) + (column in ("wage", "education"))))
     P[:, m.classes_] = m.predict_proba(bend(Z))
