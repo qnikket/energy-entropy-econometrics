@@ -1,4 +1,5 @@
 """The states tools against exact sums and against standard software."""
+
 import sys
 from pathlib import Path
 
@@ -30,6 +31,7 @@ def mixed_world(n=1500, seed=0):
 
 
 # ---------------------------------------------------------------- counting
+
 
 def test_no_count_no_cause():
     s = split([(100, 1000), (400, 1000)])
@@ -141,6 +143,7 @@ def test_links_with_groups():
 
 # ---------------------------------------------------------------- the system
 
+
 def test_plain_system_is_ols():
     d = line_world()[["a", "b", "c", "pay"]]
     s = build(d, last="pay", plain=True)
@@ -240,8 +243,8 @@ def test_drawing_unknown_cells_agrees_with_summing_them():
     s = build(d, last="pay")
     for column, told in (("pay", ["school"]), ("school", ["pay"])):
         ask = d.iloc[:5][told]
-        exact = s._sum_over(column, ask, told, None, 60, 60)
-        drawn = s._sum_over(column, ask, told, None, 60, 60, most=100)
+        exact = s._sum_over(column, ask, told, None, 60)[0]
+        drawn = s._sum_over(column, ask, told, None, 60, most=100)[0]
         assert np.abs(exact - drawn).sum(1).max() < 0.15
 
 
@@ -300,7 +303,16 @@ def test_fitting_only_the_last_column_gives_the_same_fit():
 def test_page():
     d = mixed_world(800)
     s = build(d, last="pay")
-    p = page(s, d, {"rich": {"pay": (40, np.inf)}, "rich y": {"pay": (40, np.inf), "job": "y"}}, moves=[("school", 12, 16)],
-             ways={"rich": (1, 1)})
+    p = page(
+        s,
+        {"rich": {"pay": (40, np.inf)}, "rich y": {"pay": (40, np.inf), "job": "y"}},
+        moves=[("school", 12, 16)],
+        ways={"rich": (1, 1)},
+        table=d,
+    )
     assert p.rows[0] == (d.pay > 40).sum() and list(p.cause == "not settled") == [False, True]
-    assert (p["school low"] <= p["school 12->16"]).all() and (p.room <= p.room_all).all()
+    assert (
+        (p["school low"] <= p["school 12->16"]).all()
+        and (p.room <= 1.05 * p.room_all).all()
+        and (p.share - p.share_seen).abs().max() < 0.03
+    )

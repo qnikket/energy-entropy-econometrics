@@ -23,7 +23,7 @@ class Split:
     error: float  # its standard error
     ways: float | None  # the part the count explains
     pull: float | None  # the rest
-    cause: str  # "ways", "pull", "both", "neither" or "not settled"
+    cause: str  # "ways", "pull", "both", "cannot tell" or "not settled"
     break_even: float  # how many times the ways would have to grow to explain everything
 
     @property
@@ -38,6 +38,13 @@ def split(visits, ways=None, error=None):
     visits: (in A, in B), or two such rows for before and after.
     ways:   the number of ways in the same layout, or None when nobody knows it.
     error:  standard error of the log odds. The default assumes independent visits.
+
+    The verdict looks at the whole 95% interval of the pull:
+      ways:        every pull in it is smaller than the part the count explains
+      pull:        every pull in it is larger than that part
+      both:        the pull is clear, but neither part is clearly the larger one
+      cannot tell: the pull may be zero, and it may also be larger than the ways
+      not settled: nobody supplied a count
     """
     v = np.atleast_2d(np.asarray(visits, float))
     sign = np.array([1.0]) if len(v) == 1 else np.array([-1.0, 1.0])
@@ -53,13 +60,9 @@ def split(visits, ways=None, error=None):
         raise ValueError("rows were seen in a state that has no ways into it: the count is wrong")
     w = contrast(ways)
     pull = total - w
-    clear = abs(pull) > 1.96 * error
-    if not clear:
-        cause = "neither" if abs(w) < 1e-12 else "ways"
-    elif abs(pull) >= 2 * abs(w):
-        cause = "pull"
-    else:
-        cause = "ways" if abs(w) >= 2 * abs(pull) else "both"
+    largest = abs(pull) + 1.96 * error
+    smallest = max(abs(pull) - 1.96 * error, 0.0)
+    cause = "ways" if largest < abs(w) else "pull" if smallest > abs(w) else "both" if smallest > 0 else "cannot tell"
     return Split(total, error, w, pull, cause, float(np.exp(total)))
 
 
@@ -117,7 +120,7 @@ def same_totals(table, rows, columns):
     """The table with new row and column totals and every odds ratio left alone (Deming and Stephan 1940)."""
     t = np.asarray(table, float)
     rows, columns = np.asarray(rows, float) / np.sum(rows), np.asarray(columns, float) / np.sum(columns)
-    for _ in range(10_000):
+    for _ in range(2_000):
         t = t * (rows / t.sum(1))[:, None]
         t = t * (columns / t.sum(0))
         if np.abs(t.sum(1) - rows).max() < 1e-13:
@@ -145,7 +148,12 @@ def compare(first, second, draws=2000, seed=0):
     logit = lambda t: np.log(t.diagonal() / (t.sum() - t.diagonal()))  # noqa: E731
 
     def measures(a, b):
-        a, b = (t + 0.5 * (t == 0).any() for t in (a, b))
+        try:  # empty cells do no harm unless they are on the diagonal or make the totals impossible
+            return exact(*(t + 0.5 * (t.diagonal() == 0).any() for t in (a, b)))
+        except RuntimeError:
+            return exact(a + 0.5, b + 0.5)
+
+    def exact(a, b):
         ratio = [np.log(t.diagonal() * t.sum() / (t.sum(1) * t.sum(0))) for t in (a, b)]
         p, q = (same_totals(t, np.ones(k), np.ones(k)).diagonal() * k for t in (a, b))
         a_as_b, b_as_a = same_totals(a, b.sum(1), b.sum(0)), same_totals(b, a.sum(1), a.sum(0))
@@ -185,10 +193,12 @@ class Dial:
         L = np.log((self.n + 0.5) / (self.n + 0.5).sum(1, keepdims=True))
         w = np.sqrt(self.n + 0.5)  # each log share is about this precise
         A = np.c_[np.ones(len(self.s)), -self.s]
-        self.log_ways, self.cost = np.zeros((2, self.n.shape[1]))
-        for j in range(1, self.n.shape[1]):  # everything is measured against the first state
-            weight = np.minimum(w[:, j], w[:, 0])[:, None]
-            self.log_ways[j], self.cost[j] = np.linalg.lstsq(A * weight, (L[:, j] - L[:, 0]) * weight[:, 0], rcond=None)[0]
+        k = self.n.shape[1]
+        self.solve = np.zeros((k, 2, len(self.s)))  # turns the log shares of one state into its ways and cost
+        for j in range(1, k):  # everything is measured against the first state
+            weight = np.minimum(w[:, j], w[:, 0])
+            self.solve[j] = np.linalg.pinv(A * weight[:, None]) * weight
+        self.log_ways, self.cost = np.einsum("jas,sj->aj", self.solve, L - L[:, :1])
 
     def predict(self, setting):
         a = self.log_ways - setting * self.cost
@@ -196,16 +206,15 @@ class Dial:
         return p / p.sum()
 
     def check(self, visits, setting):
-        """P-value for a new setting, allowing for the error in the two learned ones."""
+        """P-value for a new setting, allowing for the error in all the learned ones."""
         new = np.asarray(visits, float)
         L = np.log((new + 0.5) / (new + 0.5).sum())
         q = np.log(self.predict(setting))
-        a, b = self.s[0], self.s[-1]
-        u = (setting - a) / (b - a)
         gap = (L - L[0]) - (q - q[0])
-        noise = 1 / (new + 0.5) + (1 - u) ** 2 / (self.n[0] + 0.5) + u**2 / (self.n[-1] + 0.5)
-        V = np.diag(noise[1:]) + noise[0]
-        return float(stats.chi2.sf(gap[1:] @ np.linalg.solve(V, gap[1:]), len(new) - 1))
+        c = np.einsum("a,jas->js", np.array([1.0, -setting]), self.solve)  # how each learned setting enters the forecast
+        noise = 1 / (self.n + 0.5)
+        V = np.diag(1 / (new + 0.5) + (c**2 * noise.T).sum(1)) + 1 / (new[0] + 0.5) + (c * noise[:, 0]) @ c.T
+        return float(stats.chi2.sf(gap[1:] @ np.linalg.solve(V[1:, 1:], gap[1:]), len(new) - 1))
 
 
 # ---------------------------------------------------------------- how many states
@@ -281,19 +290,56 @@ def _dips_of_flat(n, draws):
     return np.sort([dip(rng.uniform(size=n)) for _ in range(draws)]) * np.sqrt(n)
 
 
-def wells(y, level=0.05, rounding=None, draws=1000, seed=0, where=False):
+def _similar(count):
+    """For every value, how far to the left (in positions) the nearest value with at least half as many rows is."""
+    out = np.full(len(count), -1)
+    stack = []
+    for i, c in enumerate(count):
+        while stack and count[stack[-1]] < c / 2:
+            stack.pop()  # too small for this one, and for any later one that is as large
+        out[i] = next((j for j in reversed(stack) if count[j] >= c / 2), -1)
+        stack.append(i)
+    return out
+
+
+def spread_out(y, seed=0, log=False):
+    """Undo rounding: spread every value over the room between it and its neighbours, then blur it a little.
+
+    Rounded numbers and heaps at round values look like many tiny valleys, and none of them is a state.
+    A neighbour is the nearest value with at least half as many rows, so a heap at 500 looks to the heaps at
+    450 and 550, not to 501. Neither side gets more than twice the room of the other, so that the edge of a
+    state does not fill the ridge beside it. A value with 5% of all rows or more keeps to its plain neighbours.
+    The blur is half of the usual kernel width: it shrinks as rows are added and leaves real valleys alone.
+    With log=True the spreading is done on the values themselves and the blur on their logs.
+    """
+    r = np.random.default_rng(seed)
+    y = np.sort(np.asarray(y, float))
+    v, at, count = np.unique(y, return_inverse=True, return_counts=True)
+    if 1 < len(v) < len(y):
+        count = np.where(count >= 0.05 * len(y), 1, count)
+        left = _similar(count)
+        right = len(v) - 1 - _similar(count[::-1])[::-1]
+        a = np.where(left >= 0, v - v[left], np.inf) / 2
+        b = np.where(right < len(v), v[np.minimum(right, len(v) - 1)] - v, np.inf) / 2
+        a, b = np.minimum(a, 2 * np.where(np.isinf(b), a / 2, b)), np.minimum(b, 2 * np.where(np.isinf(a), b / 2, a))
+        a, b = np.where(np.isinf(a), 0, a), np.where(np.isinf(b), 0, b)
+        if log:
+            a = np.minimum(a, v / 2)
+        y = y - a[at] + (a + b)[at] * r.uniform(size=len(y))
+    y = np.log(y) if log else y
+    middle_half = np.subtract(*np.percentile(y, [75, 25])) / 1.34
+    return np.sort(y + 0.45 * min(y.std(), middle_half or y.std()) * len(y) ** -0.2 * r.normal(size=len(y)))
+
+
+def wells(y, level=0.05, draws=1000, seed=0, where=False, log=False):
     """How many separate states a column of numbers has.
 
     The energy landscape is -log(density), and a state is a valley in it. If a landscape with one valley
     cannot explain the visits, cut at the ridge between the two deepest valleys and look at each side again.
-    `rounding` is the step the numbers were rounded to. By default it is the smallest gap when values repeat.
-    With where=True the ridges are returned too.
+    The count depends on the scale: a column can have two valleys in logs and one in dollars.
+    With where=True the ridges are returned too, and with log=True they are in logs.
     """
-    y = np.sort(np.asarray(y, float))
-    v = np.unique(y)
-    if rounding is None:
-        rounding = np.diff(v).min() if 1 < len(v) < len(y) else 0.0
-    y = np.sort(y + rounding * np.random.default_rng(seed).uniform(-0.5, 0.5, len(y)))
+    y = spread_out(y, seed, log)
     cuts = []
 
     def look(part, level):
@@ -352,6 +398,17 @@ def trending(x):
     return np.ptp(x) > 0 and adfuller(x, maxlag=4, autolag=None, result_object=False)[1] > 0.05
 
 
+def _steady_trend(x):
+    """True when a straight line in time is clear, allowing for neighbours that resemble each other."""
+    n = len(x)
+    t = np.linspace(-1, 1, n)
+    slope = (t @ x) / (t @ t)
+    u = t * (x - x.mean() - slope * t)
+    lags = int(4 * (n / 100) ** 0.25) + 1
+    spread = u @ u + 2 * sum((1 - k / (lags + 1)) * (u[k:] @ u[:-k]) for k in range(1, lags + 1))
+    return spread > 0 and abs(slope) * (t @ t) > 2.6 * np.sqrt(spread)
+
+
 def links(X, time=False, groups=None, draws=199, cells=4, level=0.05, seed=0):
     """Which columns go together, with at most `level` chance that an unrelated table raises any alarm.
 
@@ -362,9 +419,11 @@ def links(X, time=False, groups=None, draws=199, cells=4, level=0.05, seed=0):
     Rows in time order are shifted in time instead of shuffled. Rows in groups are shuffled as whole
     groups, among groups of the same size, which is exact. When few groups share a size, the signs of
     whole groups are flipped instead, which is close but gives slightly too many alarms, with a warning.
-    A wandering series is replaced by its changes, with a warning.
+    A wandering series is replaced by its changes, and a series with a steady trend loses it, with a warning.
     """
     X = np.asarray(X, float)
+    if np.isnan(X).any():
+        raise ValueError("some cells are empty; fill them or drop those rows first")
     rng = np.random.default_rng(seed)
     warnings = []
     if time:
@@ -372,6 +431,11 @@ def links(X, time=False, groups=None, draws=199, cells=4, level=0.05, seed=0):
         if wander:
             warnings.append(f"columns {wander} wander like prices, so every column was replaced by its changes")
             X = np.diff(X, axis=0)
+        steady = [j for j in range(X.shape[1]) if _steady_trend(X[:, j])]
+        if steady:
+            warnings.append(f"columns {steady} have a steady trend, so a straight line in time was taken out of every column")
+            T = np.c_[np.ones(len(X)), np.linspace(-1, 1, len(X))]
+            X = X - T @ np.linalg.lstsq(T, X, rcond=None)[0]
     n, J = X.shape
     a, b = np.triu_indices(J, 1)
     ranks = np.apply_along_axis(stats.rankdata, 0, X)

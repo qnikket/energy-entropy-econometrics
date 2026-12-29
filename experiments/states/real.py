@@ -20,6 +20,8 @@ import statsmodels.api as sm  # noqa: E402
 import worlds  # noqa: E402
 from counting import compare, price  # noqa: E402
 from rivals import (  # noqa: E402
+    bent,
+    bent_distribution_regression,
     boosted_average,
     boosting,
     changing_width,
@@ -30,6 +32,7 @@ from rivals import (  # noqa: E402
     score,
     slices,
     states,
+    tuned_trees,
 )
 from scipy import optimize, stats  # noqa: E402
 from sklearn.ensemble import HistGradientBoostingClassifier  # noqa: E402
@@ -264,16 +267,20 @@ def _quantiles(X, y, Xq, cuts):
 def _pay_rival(job):
     name, train, test, cuts = job
     X, Q = matrix(_textbook(train), _textbook(test))
-    y, z = np.log(train.wage.to_numpy()), np.log(test.wage.to_numpy())
+    y, z = np.log(train.wage.to_numpy()), test.wage
+    # every method is scored on the same slices of pay itself; only the fitting is done on logs
     if name == "system":
-        F, _, _ = states(train.drop(columns="wage"), train.wage, test.drop(columns="wage"), np.exp(cuts), name="wage", draws=2)
-        return name, score(F, test.wage, np.exp(cuts))
-    if name == "boosted trees":
+        F, _, _ = states(train.drop(columns="wage"), train.wage, test.drop(columns="wage"), cuts, name="wage", draws=2)
+        return name, score(F, z, cuts)
+    if name == "shares only":
+        n = np.bincount(np.searchsorted(cuts, train.wage), minlength=len(cuts) + 1)
+        return name, score(np.tile(np.cumsum(n)[:-1] / n.sum(), (len(z), 1)), z, cuts)
+    if name.endswith("trees"):
         X, Q = matrix(train.drop(columns="wage"), test.drop(columns="wage"))
-        return name, score(boosting(X, y, Q, cuts)[0], z, cuts)
-    m = dict(regression=regression, quantile=_quantiles)
+        return name, score(dict([("boosted trees", boosting), ("tuned trees", tuned_trees)])[name](X, y, Q, np.log(cuts))[0], z, cuts)
+    m = {"regression": regression, "quantile": _quantiles, "one logit per cut, bent": bent_distribution_regression}
     m |= {"changing-width regression": changing_width, "one logit per cut": distribution_regression, "regression, free shape": free_shape}
-    return name, score(m[name](X, y, Q, cuts)[0], z, cuts)
+    return name, score(m[name](X, y, Q, np.log(cuts))[0], z, cuts)
 
 
 def _sentences(d, high, low):
@@ -313,7 +320,7 @@ def test9():
         "well paid without college": {"wage": (high, np.inf), "education": (-1, 12)},
         "low paid with college": {"wage": (0, low), "education": (15, 99)},
     }
-    p = page(s, train, named, moves=[("education", 12, 16), ("age", 30, 50), ("smsa", "no", "yes")])
+    p = page(s, named, moves=[("education", 12, 16), ("age", 30, 50), ("smsa", "no", "yes")], table=train)
     print(p.round(3).T.to_string())
     x = _textbook(train)
     X, _ = matrix(x, x.iloc[:1])
@@ -336,7 +343,7 @@ def test9():
             f"the system says {told[k][0]:+.3f}"
         )
     verdict(9, "Three sentences written beforehand hold on fresh rows", held == 3, f"{held} of 3")
-    cuts = np.unique(np.log(slices(train.wage)))
+    cuts = slices(train.wage)
     names = [
         "system",
         "regression",
@@ -344,7 +351,10 @@ def test9():
         "regression, free shape",
         "quantile",
         "one logit per cut",
+        "one logit per cut, bent",
         "boosted trees",
+        "tuned trees",
+        "shares only",
     ]
     small = train.iloc[: n // keep] if keep else train
     out = dict(spread(_pay_rival, [(k, small, test, cuts) for k in names]))
@@ -355,6 +365,12 @@ def test9():
         "Held-out score at least level with one logit per cut",
         gap.mean() < 1.96 * gap.std() / np.sqrt(len(gap)),
         ", ".join(f"{k} {v:.4f}" for k, v in t.items()),
+    )
+    best = t.drop(["system", "shares only"]).idxmin()
+    gap = out["system"] - out[best]
+    print(
+        f"        against the best of eight ({best}): {gap.mean():+.4f} (error {gap.std() / np.sqrt(len(gap)):.4f}); "
+        f"share of its gain over plain shares: {(t['shares only'] - t.system) / (t['shares only'] - t[best]):.1%}"
     )
     p.to_csv(worlds.OUT / "test9_page.csv", index=False)
     return pd.concat(
@@ -423,16 +439,15 @@ def _question(job):
         code = lambda d: np.array([cuts.index(v) for v in d[column]])  # noqa: E731
     x, z = _hide(q, train[told], r), _hide(q, test[told], r)
     k, truth = code(train), code(test)
+    if q.startswith("pay, "):  # cells are empty when the question is asked, so rivals learn from full and from emptied rows
+        x, k = pd.concat([train[told], x], ignore_index=True), np.r_[k, k]
     out = {"system": _answer_score(_from_system(path, q, z, cuts), truth)}
     prep = lambda a: a.assign(wage=np.log(a.wage)) if "wage" in a else a  # noqa: E731
     X, Z = matrix(prep(x), prep(z))
-    # with bends, so that the rival is not handicapped by straight lines
-    numbers = [j for j in range(1, X.shape[1]) if len(np.unique(X[:, j])) > 10]
-    knots = [(j, np.quantile(X[:, j], u)) for j in numbers for u in (0.25, 0.5, 0.75)]
-    bend = lambda A: np.hstack([A[:, 1:]] + [np.maximum(A[:, [j]] - at, 0) for j, at in knots])  # noqa: E731
-    m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=300)).fit(bend(X), k)
+    X, Z = bent(X, Z)  # so that the rival is not handicapped by straight lines
+    m = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=300)).fit(X[:, 1:], k)
     P = np.zeros((len(Z), len(cuts) + (column in ("wage", "education"))))
-    P[:, m.classes_] = m.predict_proba(bend(Z))
+    P[:, m.classes_] = m.predict_proba(Z[:, 1:])
     out["logit for this question"] = _answer_score(P, truth)
     both = pd.concat([prep(x), prep(z)])
     for c in both:
@@ -511,7 +526,13 @@ np.save({folder + "/again.npy"!r}, np.hstack(out + [np.tile(s.effect(dict(wage=(
     t = d.pivot(index="question", columns="method", values="score").loc[list(QUESTIONS)]
     t["system, columns reversed"] = other[other.method == "system"].set_index("question").score
     print(t.round(4).to_string())
-    behind = t.system / t[["logit for this question", "trees for this question", "joint normal", "shares only"]].min(axis=1) - 1
+    best = t[["logit for this question", "trees for this question", "joint normal", "shares only"]].min(axis=1)
+    behind = t.system / best - 1
+    gain = (t["shares only"] - t.system) / (t["shares only"] - best)
+    print(
+        f"        gain over plain shares, against the best rival: {gain.mean():.1%} on average, {gain.min():.1%} at worst ({gain.idxmin()})"
+    )
+    t["share of the best rival's gain"] = gain
     verdict(
         10,
         "Within 2% of the best rival on average",

@@ -272,13 +272,13 @@ def _particles(seed):
 
 def test4():
     d = pd.DataFrame(spread(_counted, [(c, s) for c in ("pull", "ways", "both", "neither") for s in worlds(200)]))
-    right = (d.said == d.cause).groupby(d.cause).mean()
+    right = (d.said == d.cause.replace("neither", "cannot tell")).groupby(d.cause).mean()
     pure = (right.pull + right.ways) / 2
     verdict(4, "Right cause in 95% of the pure worlds", pure >= 0.95, f"cheaper {right.pull:.1%}, more ways {right.ways:.1%}")
     cover = d.covered.mean()
     verdict(4, "Intervals cover the true pull 93-97% of the time", 0.93 <= cover <= 0.97, f"{cover:.1%} of {len(d)}")
     verdict(4, "Ties Poisson regression with an offset", d.tie.max() < 1e-6, f"largest gap {d.tie.max():.0e}")
-    print(f"        half and half named 'both' in {right.both:.1%}; nothing changed named 'neither' in {right.neither:.1%}")
+    print(f"        half and half named 'both' in {right.both:.1%}; nothing changed named 'cannot tell' in {right.neither:.1%}")
     p = pd.DataFrame(spread(_particles, worlds(200)))
     gap = (p.merged - p.fine).mean() / 0.04
     verdict(

@@ -125,6 +125,40 @@ def distribution_regression(X, y, Xq, cuts):
     return np.sort(F, 1), None
 
 
+def bent(X, Xq):
+    """Add bends at the quarters of every input with more than ten values."""
+    numbers = [j for j in range(1, X.shape[1]) if len(np.unique(X[:, j])) > 10]
+    knots = [(j, at) for j in numbers for at in np.unique(np.quantile(X[:, j], (0.25, 0.5, 0.75)))]
+    return tuple(np.hstack([A] + [np.maximum(A[:, [j]] - at, 0) for j, at in knots]) for A in (X, Xq))
+
+
+def bent_distribution_regression(X, y, Xq, cuts):
+    """One logit for every cut point, with bends."""
+    return distribution_regression(*(lambda a: (a[0], y, a[1]))(bent(X, Xq)), cuts)
+
+
+def tuned_trees(X, y, Xq, cuts):
+    """Boosted trees on the slices. Size, speed and number of rounds are chosen on held-out training rows."""
+    k = np.searchsorted(cuts, y)
+    fold = np.random.default_rng(0).permutation(len(y)) % 5 == 0
+    best, low = None, np.inf
+    for leaves in (4, 8, 16, 31):
+        for leaf in (20, 80):
+            m = HistGradientBoostingClassifier(
+                learning_rate=0.05, max_leaf_nodes=leaves, min_samples_leaf=leaf, max_iter=200, early_stopping=False
+            )
+            m.fit(X[~fold, 1:], k[~fold])
+            at = np.minimum(np.searchsorted(m.classes_, k[fold]), len(m.classes_) - 1)
+            for rounds, P in enumerate(m.staged_predict_proba(X[fold, 1:]), 1):
+                loss = -np.log(np.maximum(P[np.arange(len(at)), at], 1e-4)).mean()
+                if loss < low:
+                    low, best = loss, dict(max_leaf_nodes=leaves, min_samples_leaf=leaf, max_iter=rounds)
+    m = HistGradientBoostingClassifier(learning_rate=0.05, early_stopping=False, **best).fit(X[:, 1:], k)
+    P = np.zeros((len(Xq), len(cuts) + 1))
+    P[:, m.classes_] = m.predict_proba(Xq[:, 1:])
+    return np.cumsum(P, 1)[:, :-1], None
+
+
 def boosting(X, y, Xq, cuts):
     """Boosted trees on the slices, and a second set for the average."""
     k = np.searchsorted(cuts, y)

@@ -5,11 +5,15 @@ before it, through single and pair terms. The sum over what could happen in that
 the chances always add to one, and every question is answered from the same energy.
 
 Numbers start from the cheapest energy that could work: one straight valley of equal width, which is
-ordinary regression. Bends, uneven widths, extra valleys and pile-ups are added only when held-out
-rows ask for them.
+ordinary regression. Bends, uneven widths and extra valleys are added only when held-out rows ask for
+them. Two things follow fixed rules instead: a value that holds 5% of the rows and is three times as common as
+the values next to it is a state of its own, and a very skewed positive number is read in logs.
+
+An empty cell can mean something. Where a column has gaps, being empty is one more state, with its own cost.
 """
 
 import json
+import warnings
 
 import numpy as np
 import pandas as pd
@@ -19,8 +23,10 @@ from scipy.ndimage import gaussian_filter1d
 from scipy.optimize import minimize
 
 RIDGES = (1000.0, 100.0, 10.0, 1.0, 0.1)  # tried from the simplest to the freest
-FEW = 20  # a number with at most this many different values is treated as steps
-PILE = 0.05  # a single value holding this share of the rows is a state of its own
+FEW = 40  # a number with at most this many different values is treated as steps
+FREE = 20  # with more steps than this, every step having a cost of its own is not tried
+PILE = 0.05  # a value holding this share of the rows, and three times as common as its neighbours, is a state of its own
+KNOTS = {"bends": (0.25, 0.5, 0.75), "curves": (0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95)}  # where a line may bend
 
 
 # ---------------------------------------------------------------- small solvers
@@ -115,61 +121,84 @@ def chances(X, B):
 # ---------------------------------------------------------------- columns
 
 
+def _text(v):
+    return v.dtype == bool or not pd.api.types.is_numeric_dtype(v)
+
+
 class Column:
     """How one column of the table is read: labels, steps (a few values in order) or numbers."""
 
-    def __init__(self, name, values, logs=True):
+    def __init__(self, name, values, plain=False):
         self.name = name
         v = pd.Series(values)
         self.has_gaps = bool(v.isna().any())
         whole = v.dropna()
-        if v.dtype == bool or not pd.api.types.is_numeric_dtype(v):
+        self.text = bool(_text(whole.infer_objects()))
+        self.log = False
+        if self.text:
             counts = whole.astype(str).value_counts()
             self.kind = "label"
             self.levels = list(counts.index[counts >= 5]) or list(counts.index)
             if len(self.levels) < len(counts):
                 self.levels.append("(rare)")
+            return
+        x = whole.to_numpy(float)
+        different = np.unique(x)
+        few = len(different) <= (2 if plain else min(FEW, max(len(x) / 5, 2)))
+        self.kind = "label" if len(different) == 2 else "steps" if few else "number"
+        if self.kind != "number":
+            self.levels = [float(d) for d in different]
+        elif not plain and x.min() > 0:
+            self.log = bool(stats.skew(x) > 1 and abs(stats.skew(np.log(x))) < abs(stats.skew(x)) / 2)
+        t = np.log(x) if self.log else x
+        self.centre, self.spread = float(t.mean()), float(t.std())
+        self.knots = {k: [float(q) for q in np.unique(np.quantile(t, at))] for k, at in KNOTS.items()}
+        # the ends are averages of five rows, so that the file does not show the largest and smallest value
+        x = np.sort(x)
+        few = min(5, len(x))
+        self.quantiles = np.clip(np.quantile(x, np.linspace(0, 1, 101)), x[:few].mean(), x[-few:].mean())
+        reach = 3 * x.std()
+        first, final = self.quantiles[[0, -1]]
+        self.low, self.high = float(first * 0.2 if self.log else first - reach), float(final * 5 if self.log else final + reach)
+
+    def find(self, value):
+        """Position of a named value in `levels`. Numbers are compared as numbers. Raises when there is none."""
+        if self.text:
+            if str(value) in self.levels:
+                return self.levels.index(str(value))
         else:
-            x = whole.to_numpy(float)
-            different = np.unique(x)
-            self.kind = "label" if len(different) == 2 else "steps" if len(different) <= FEW else "number"
-            if self.kind != "number":
-                self.levels = [float(d) for d in different]
-            self.log = False
-            if logs and self.kind == "number" and x.min() > 0:
-                self.log = bool(stats.skew(x) > 1 and abs(stats.skew(np.log(x))) < abs(stats.skew(x)) / 2)
-            t = np.log(x) if self.log else x
-            self.centre, self.spread = float(t.mean()), float(t.std())
-            self.knots = [float(q) for q in np.unique(np.quantile(t, (0.25, 0.5, 0.75)))]
-        if self.kind == "label" and pd.api.types.is_numeric_dtype(v) and v.dtype != bool:
-            self.numeric_label = True
-        else:
-            self.numeric_label = False
+            try:
+                near = np.flatnonzero(np.isclose(self.levels, float(value), rtol=1e-9, atol=1e-12))
+            except (TypeError, ValueError):
+                near = []
+            if len(near):
+                return int(near[0])
+        raise ValueError(f"{value!r} is not a value of {self.name}; it has {self.levels[:12]}")
 
     def codes(self, values):
-        """Position in `levels`, -1 when missing. Unseen labels count as rare, unseen steps as the nearest one."""
+        """Position in `levels`, -1 when missing or never seen. Rare labels share one level, steps go to the nearest."""
         v = pd.Series(values)
         gap = v.isna().to_numpy()
-        if self.kind == "label" and not self.numeric_label:
+        if self.text:
             spot = {name: i for i, name in enumerate(self.levels)}
-            other = spot.get("(rare)", 0)
-            out = np.array([spot.get(s, other) for s in v.astype(str)])
+            which, seen = pd.factorize(np.asarray(v, dtype=object))  # each different label is looked up once
+            out = np.array([*(spot.get(str(u), spot.get("(rare)", -1)) for u in seen), -1], int)[which]
         else:
             L = np.array(self.levels)
-            x = np.where(gap, L[0], v.to_numpy(float))
+            x = np.where(gap, L[0], pd.to_numeric(v, errors="coerce").to_numpy(float))
             out = np.abs(x[:, None] - L).argmin(1)
         return np.where(gap, -1, out)
 
     def scale(self, values):
         """Numbers on the scale used inside the energy."""
         x = pd.Series(values).to_numpy(float)
-        return np.log(np.maximum(x, 1e-300)) if self.log else x
+        return np.log(np.maximum(x, self.low)) if self.log else x
 
-    def features(self, values, bends):
+    def features(self, values, bends=None):
         """Inputs for the columns that come later. Missing cells get their own marker."""
         if self.kind == "label":
             k = self.codes(values)
-            F = np.stack([(k == i).astype(float) for i in range(1, len(self.levels))], 1) if len(self.levels) > 1 else np.zeros((len(k), 0))
+            F = (k[:, None] == np.arange(1, len(self.levels))).astype(float)
             gap = k == -1
         else:
             t = self.scale(values)
@@ -177,7 +206,7 @@ class Column:
             spread = self.spread or 1.0
             parts = [np.where(gap, 0.0, (t - self.centre) / spread)]
             if bends:
-                parts += [np.where(gap, 0.0, np.maximum(t - q, 0) / spread) for q in self.knots]
+                parts += [np.where(gap, 0.0, np.maximum(t - q, 0) / spread) for q in self.knots[bends]]
             F = np.stack(parts, 1)
         return np.c_[F, gap.astype(float)] if self.has_gaps else F
 
@@ -252,6 +281,12 @@ class Valley:
             F = F + pile[:, i + 1 : i + 2] * (points >= at - 1e-9 * max(1.0, abs(at)))
         return np.clip(F, 0, 1)
 
+    def chances(self, X, place=None, draw=None):
+        """Chance of every step, for a column with a few ordered values: the share of the valley nearest to it."""
+        L = np.array(self.column.levels)
+        F = self.cdf((L[1:] + L[:-1]) / 2, X, draw)
+        return np.maximum(np.diff(np.c_[np.zeros(len(F)), F, np.ones(len(F))], axis=1), 0)
+
     def log_density(self, y, X, draw=None):
         """Log chance of the value itself: a density for ordinary values, a chance for a pile."""
         line, scale, ratio, pile = self._parts(X, draw)
@@ -287,18 +322,32 @@ class Valley:
             inner = line + scale * (mass @ mid)
         return pile[:, 0] * inner + pile[:, 1:] @ np.asarray(self.piles, float)
 
-    def draw_values(self, X, rng):
+    def quantile(self, u, X, draw=None):
+        """The value below which a share u of the chance lies, one per row."""
+        line, scale, _, _ = self._parts(X, draw)
+        back = np.exp if self.column.log else np.asarray
+        low, high = np.full(len(line), -12.0), np.full(len(line), 12.0)
+        for _ in range(42):
+            middle = (low + high) / 2
+            below = self.cdf(back(line + scale * middle)[:, None], X, draw)[:, 0] < u
+            low, high = np.where(below, middle, low), np.where(below, high, middle)
+        y = back(line + scale * high)
+        for at in self.piles:
+            y = np.where(np.isclose(y, at, rtol=1e-6, atol=1e-6 * self.column.spread), at, y)
+        return y
+
+    def draw_values(self, X, rng, draw=None):
         """One made-up value per row."""
-        line, scale, ratio, pile = self._parts(X, None)
+        line, scale, ratio, pile = self._parts(X, draw)
         n = len(line)
-        u = rng.uniform(size=n)
+        u, cell, which = rng.uniform(size=n), rng.uniform(size=n), rng.uniform(size=n)
         if len(self.edges):
             cut = np.r_[0.0, np.interp(self.edges, self.GRID, self.base_cdf), 1.0]
-            k = np.minimum((np.cumsum(ratio, 1) < rng.uniform(size=n)[:, None]).sum(1), ratio.shape[1] - 1)
+            k = np.minimum((np.cumsum(ratio, 1) < cell[:, None]).sum(1), ratio.shape[1] - 1)
             u = cut[k] + u * (cut[k + 1] - cut[k])
         t = line + scale * np.interp(u, self.base_cdf, self.GRID)
         y = np.exp(t) if self.column.log else t
-        k = np.minimum((np.cumsum(pile, 1) < rng.uniform(size=n)[:, None]).sum(1), pile.shape[1] - 1)
+        k = np.minimum((np.cumsum(pile, 1) < which[:, None]).sum(1), pile.shape[1] - 1)
         return np.where(k > 0, np.r_[0.0, self.piles][k], y)
 
 
@@ -306,20 +355,22 @@ class Valley:
 
 
 class Answer:
-    """Chances for one column, one row per case.
+    """Chances for one column, one row per case, given that its cell is not empty.
 
-    values: possible values (labels, steps, or the middle of each slice of a number).
+    values: possible values (labels, steps, or the middle row of each slice of a number).
     edges:  slice borders for a number, otherwise None.
+    empty:  chance that the cell is empty, when the column had gaps.
     """
 
-    def __init__(self, column, P, values, edges=None):
+    def __init__(self, column, P, values, edges=None, average=None, empty=None):
         self.column, self.P, self.values, self.edges = column, P, values, edges
+        self._average, self.empty = average, np.zeros(len(P)) if empty is None else empty
 
     def mean(self):
-        return self.P @ np.asarray(self.values, float)
+        return self._average if self._average is not None else self.P @ np.asarray(self.values, float)
 
     def chance(self, state):
-        """Chance of a state: a (low, high] range for numbers, a value or list of values otherwise."""
+        """Chance of a state: a (low, high] range, a value, or a list of values."""
         if isinstance(state, tuple) and self.edges is None:
             low, high = state
             v = np.asarray(self.values, float)
@@ -329,8 +380,27 @@ class Answer:
             spot = np.interp(np.clip(state, self.edges[0], self.edges[-1]), self.edges, np.arange(len(self.edges)))
             at = lambda x: F[:, int(x)] + (x - int(x)) * (F[:, min(int(x) + 1, F.shape[1] - 1)] - F[:, int(x)])  # noqa: E731
             return at(spot[1]) - at(spot[0])
-        want = {str(s) for s in (state if isinstance(state, (list, set)) else [state])}
-        return self.P[:, [str(v) in want for v in self.values]].sum(1)
+        wanted = _as_list(state)
+        if self.edges is None:
+            return self.P[:, sorted({self.column.find(w) for w in wanted})].sum(1)
+        return self.P[:, sorted({_pile(self.column, self.piles, w)[1] for w in wanted})].sum(1)
+
+    @property
+    def piles(self):
+        """Values of a number that hold a slice of their own: {value: slice}."""
+        width = np.diff(self.edges)
+        return {float(self.edges[i + 1]): i for i in np.flatnonzero(width <= 2e-7 * np.maximum(1, np.abs(self.edges[1:])))}
+
+
+def _as_list(want):
+    return list(want) if isinstance(want, (list, set, np.ndarray)) else [want]
+
+
+def _pile(column, piles, value):
+    for at, i in piles.items():
+        if np.isclose(at, float(value), rtol=1e-6):
+            return at, i
+    raise ValueError(f"{column.name} is a number and {value!r} holds no pile of rows; ask for a range (low, high]")
 
 
 def inside(frame, state):
@@ -340,8 +410,11 @@ def inside(frame, state):
         v = pd.Series(np.asarray(frame[name]))
         if isinstance(want, tuple):
             ok &= ((v > want[0]) & (v <= want[1])).to_numpy()
+        elif _text(v.dropna().infer_objects()):
+            ok &= v.astype(str).isin([str(w) for w in _as_list(want)]).to_numpy() & v.notna().to_numpy()
         else:
-            ok &= v.astype(str).isin([str(w) for w in (want if isinstance(want, (list, set)) else [want])]).to_numpy()
+            x = pd.to_numeric(v).to_numpy(float)
+            ok &= np.any([np.isclose(x, float(w), rtol=1e-9, atol=1e-12) for w in _as_list(want)], axis=0)
     return ok
 
 
@@ -356,26 +429,49 @@ def room(cells):
     return float(np.exp(-(p * np.log(p) / (1 - (1 - p) ** N)).sum()))
 
 
+def _pick(P, u):
+    """Which column of P each row falls in, for even random numbers u."""
+    total = np.maximum(P.sum(1), 1e-300)
+    return np.minimum((np.cumsum(P, 1) < (u * total)[:, None]).sum(1), P.shape[1] - 1)
+
+
 # ---------------------------------------------------------------- the system
 
 
+class _Same:
+    """Random numbers that repeat for every case, so that equal questions get equal answers."""
+
+    def __init__(self, seed, block):
+        self.rng, self.block = np.random.default_rng(seed), block
+
+    def uniform(self, size):
+        return np.tile(self.rng.uniform(size=self.block), size // self.block)
+
+
 class System:
-    """The saved object. Use `build` to make one and `load` to read one back."""
+    """The saved object. Use `build` to make one and `load` to read one back.
+
+    models: the cost of each column given the earlier ones.
+    gaps:   for a column that has empty cells, the cost of being empty.
+    """
 
     # ---- inputs for one column
 
-    def _columns(self, names, bends):
-        return [(self.columns[c], bends) for c in names]
+    def _earlier(self, name):
+        """The columns before this one in the energy, listed in the order of the table."""
+        before = self.order[: self.order.index(name)]
+        return [c for c in self.names if c in before]
 
     def _design(self, frame, names, rich):
-        """Constant, then single terms of the earlier columns, then bends, then products of pairs."""
+        """Constant, then the earlier columns, with bends if asked, then products of pairs if asked."""
         n = len(next(iter(frame.values()))) if frame else self._rows
+        base, _, pairs = rich.partition("+")
         parts = [np.ones((n, 1))]
-        if rich == "level":
+        if base == "level":
             return parts[0]
-        plain = [self.columns[c].features(frame[c], False) for c in names]
-        parts += [self.columns[c].features(frame[c], True) for c in names] if rich != "line" else plain
-        if rich == "crosses":
+        parts += [self.columns[c].features(frame[c], base if base in KNOTS else None) for c in names]
+        if pairs:
+            plain = [self.columns[c].features(frame[c]) for c in names]
             for i in range(len(names)):
                 for j in range(i + 1, len(names)):
                     parts.append((plain[i][:, :, None] * plain[j][:, None, :]).reshape(n, -1))
@@ -390,54 +486,99 @@ class System:
             code = code * (len(self.columns[c].levels) + 1) + self.columns[c].codes(frame[c]) + 1
         return code
 
-    def _inputs(self, name, frame):
-        m = self.models[name]
-        earlier = self.order[: self.order.index(name)]
+    def _inputs(self, name, frame, model=None):
+        m = model or self.models[name]
+        earlier = self._earlier(name)
         made = {}
-        out = [made.setdefault(r, self._design(frame, earlier, r)) if r not in made else made[r] for r in m.rich]
-        return out, earlier
+        for r in m.rich:
+            if r not in made:
+                made[r] = self._design(frame, earlier, r)
+        return [made[r] for r in m.rich], earlier
+
+    def _steps(self, name, frame, draw=None):
+        X, earlier = self._inputs(name, frame)
+        return self.models[name].chances(X, self._place(frame, earlier), draw)
+
+    def _empty(self, name, frame, n, draw=None):
+        """Chance that the cell is empty, given the earlier columns."""
+        if name not in self.gaps:
+            return np.zeros(n)
+        X, _ = self._inputs(name, frame, self.gaps[name])
+        return self.gaps[name].chances(X, None, draw)[:, 1]
 
     def _log_chance(self, name, frame, draw=None):
-        """Log chance of the values in `frame[name]` given the earlier columns."""
-        m = self.models[name]
-        X, earlier = self._inputs(name, frame)
-        if isinstance(m, Steps):
-            P = m.chances(X, self._place(frame, earlier), draw)
-            k = self.columns[name].codes(frame[name])
-            return np.where(k < 0, 0.0, np.log(np.maximum(P[np.arange(len(k)), k], 1e-300)))
-        return m.log_density(frame[name], X, draw)
+        """Log chance of the values in `frame[name]` given the earlier columns, empty cells included."""
+        v = frame[name]
+        gap = np.asarray(pd.isna(v))
+        out = np.zeros(len(v))
+        if name in self.gaps:
+            e = np.clip(self._empty(name, frame, len(v), draw), 1e-300, 1 - 1e-16)
+            out = np.where(gap, np.log(e), np.log1p(-e))
+        if gap.all():
+            return out
+        if self.columns[name].kind == "number":
+            X, _ = self._inputs(name, frame)
+            seen = self.models[name].log_density(np.where(gap, self.columns[name].quantiles[50], np.asarray(v, float)), X, draw)
+        else:
+            k = self.columns[name].codes(v)
+            seen = np.log(np.maximum(self._steps(name, frame, draw)[np.arange(len(k)), k], 1e-300))
+        return out + np.where(gap, 0.0, seen)
 
     # ---- questions
 
-    def ask(self, name, given, draw=None, fine=60, coarse=15):
-        """Chances for one column given any others. Unknown columns and empty cells are summed over.
+    def ask(self, name, given, draw=None, fine=60):
+        """Chances for one column given any others. Unknown columns and unknown cells are summed over.
 
-        An empty cell counts as unknown unless the column already had empty cells when the system was built.
+        An empty cell counts as unknown, unless the column had empty cells when the system was built: then
+        being empty is itself a fact. A label that was never seen counts as unknown, with a warning.
         """
         given = given.reset_index(drop=True)
         known = [c for c in self.order if c in given.columns and c != name]
-        col = self.columns[name]
-        support, edges = self._support(name, fine)
-        P = np.zeros((len(given), len(support)))
+        support, edges = self._support(name, fine, 12)
+        P, average, gone = np.zeros((len(given), len(support))), np.zeros(len(given)), np.zeros(len(given))
         empty = np.zeros((len(given), len(known)), bool)
         for i, c in enumerate(known):
-            empty[:, i] = given[c].isna().to_numpy() & (not self.columns[c].has_gaps)
+            gap = given[c].isna().to_numpy()
+            empty[:, i] = gap & (c not in self.gaps)
+            if self.columns[c].text:
+                strange = (self.columns[c].codes(given[c]) < 0) & ~gap
+                if strange.any():
+                    warnings.warn(f"{c} has values that were never seen, read as unknown: {sorted(set(given[c][strange].astype(str)))[:5]}")
+                    empty[:, i] |= strange
         for pattern in np.unique(empty, axis=0):
             rows = np.flatnonzero((empty == pattern).all(1))
             have = [c for c, e in zip(known, pattern) if not e]
-            P[rows] = self._sum_over(name, given.iloc[rows], have, draw, fine, coarse)
-        return Answer(col, P, support, edges)
+            P[rows], average[rows], gone[rows] = self._sum_over(name, given.iloc[rows], have, draw, fine)
+        return Answer(self.columns[name], P, support, edges, None if self.columns[name].text else average, gone)
 
-    def _support(self, name, slices):
+    def _support(self, name, slices, tails=0):
+        """Possible values of a column. A number is cut into slices, each read at its middle row.
+
+        `tails` cuts each end slice further, for the column that is asked about.
+        """
         col = self.columns[name]
         if col.kind != "number":
             return col.levels, None
-        q = np.linspace(0, 1, slices + 1)
-        e = np.unique(np.interp(q, np.linspace(0, 1, len(col.quantiles)), col.quantiles))
-        e = np.r_[col.low, e[1:-1], col.high]
-        for at in self.models[name].piles:  # a pile gets a slice of its own
-            e = np.unique(np.r_[e, at - 1e-7 * max(1, abs(at)), at])
-        return list((e[1:] + e[:-1]) / 2), e
+        q = np.linspace(0, 1, 101)
+        inner = np.unique(np.interp(np.arange(1, slices) / slices, q, col.quantiles))
+        inner = inner[(inner > col.low) & (inner < col.high)]
+        piles = self.models[name].piles
+        for at in piles:  # a pile gets a slice of its own
+            inner = np.unique(np.r_[inner[np.abs(inner - at) > 1e-7 * max(1, abs(at))], at - 1e-7 * max(1, abs(at)), at])
+        x, first = np.unique(col.quantiles, return_index=True)
+        share = np.interp(np.r_[x[0], inner, x[-1]], x, (q[first] + q[np.r_[first[1:] - 1, 100]]) / 2)
+        value = np.interp((share[1:] + share[:-1]) / 2, q, col.quantiles)
+        edges = np.r_[col.low, inner, col.high]
+        value = np.clip(value, np.r_[x[0], inner], np.r_[inner, max(x[-1], inner[-1])])
+        if tails:
+            back = col.scale if col.log else np.asarray
+            forth = np.exp if col.log else np.asarray
+            left, right = (forth(np.linspace(*back(np.array(ends)), tails + 1)) for ends in (edges[:2], edges[-2:]))
+            edges = np.r_[left[:-1], edges[1:-1], right[1:]]
+            value = np.r_[(left[1:] + left[:-1]) / 2, value[1:-1], (right[1:] + right[:-1]) / 2]
+        for at in piles:
+            value[np.flatnonzero(edges[1:] == at)] = at
+        return list(value), edges
 
     def _slice_chances(self, name, frame, edges, draw):
         X, _ = self._inputs(name, frame)
@@ -445,108 +586,202 @@ class System:
         F[:, 0], F[:, -1] = 0.0, 1.0
         return np.maximum(np.diff(F, axis=1), 1e-300)
 
-    def _draw(self, c, frame, rng):
-        """One made-up value per row for a column, given the earlier ones."""
+    def _draw(self, c, frame, rng, draw=None):
+        """One made-up value per row for a column, given the earlier ones. Empty cells are made up too."""
         X, earlier = self._inputs(c, frame)
-        m = self.models[c]
-        if isinstance(m, Valley):
-            return m.draw_values(X, rng)
-        P = m.chances(X, self._place(frame, earlier))
-        k = np.minimum((np.cumsum(P, 1) < rng.uniform(size=len(P))[:, None]).sum(1), P.shape[1] - 1)
-        return np.array(self.columns[c].levels, dtype=object if self.columns[c].kind == "label" else float)[k]
+        m, col = self.models[c], self.columns[c]
+        if col.kind == "number":
+            y = m.draw_values(X, rng, draw)
+        else:
+            P = m.chances(X, self._place(frame, earlier), draw)
+            k = np.minimum((np.cumsum(P, 1) < rng.uniform(size=len(P))[:, None]).sum(1), P.shape[1] - 1)
+            y = np.array(col.levels, dtype=object if col.text else float)[k]
+        if c in self.gaps:
+            gone = rng.uniform(size=len(y)) < self._empty(c, frame, len(y), draw)
+            y = np.where(gone, None if col.text else np.nan, y)
+        return y
 
-    def _sum_over(self, name, given, have, draw, fine, coarse, most=200_000):
-        """Chances for `name`, summed over every value of the unknown columns.
+    def _sum_over(self, name, given, have, draw, fine, most=200_000, work=4_000_000):
+        """Chances for `name`, summed over every value of the unknown columns, and its average.
 
-        The sum is exact, with numbers cut into slices. With more than `most` combinations per row, the
-        unknown columns are drawn from the system instead, always with the same random numbers.
+        The sum is exact for labels and steps. Numbers are cut into slices, as many as the work allows. With
+        more than `most` combinations per row the unknown columns are drawn from the system instead, with the
+        same random numbers for every row, and a warning says so.
         """
         used = self.order[: max(self.order.index(c) for c in [name, *have]) + 1]
         hidden = [c for c in used if c != name and c not in have]
-        support, slices = self._support(name, fine)
+        support, slices = self._support(name, fine, 12)
         K, last = len(support), used[-1] == name  # nothing known comes after the target
-        grid = {} if last else {name: (support, slices)}
-        grid |= {c: self._support(c, coarse) for c in hidden}
-        S = int(np.prod([len(v) for v, _ in grid.values()]))
+        for coarse in (40, 25, 15):
+            grid = {} if last else {name: (support, slices)}
+            grid |= {c: self._support(c, coarse) for c in hidden}
+            shape = [len(v) + (c in self.gaps) for c, (v, _) in grid.items()]  # being empty is one more value
+            S = int(np.prod(shape, dtype=float))
+            if len(given) * S <= work:
+                break
         rng = None
         if S > most:
-            grid, rng = {} if last else {name: (support, slices)}, np.random.default_rng(0)
-            S = 2000 if last else K * 300
-        shape = [len(v) for v, _ in grid.values()] + ([S // (1 if last else K)] if rng else [])
+            warnings.warn(f"too many combinations of unknown columns to sum over for {name}: the answer comes from made-up rows")
+            grid = {} if last else {name: (support, slices)}
+            shape = [K + (name in self.gaps)] * (not last)
+            D = 4000 if last else 1000
+            S, rng, shape = D * int(np.prod(shape, dtype=int)), _Same, [*shape, D]
         spots = dict(zip(grid, np.unravel_index(np.arange(S), shape or [1])))
-        n, out = len(given), np.zeros((len(given), K))
+        n = len(given)
+        out, average, gone = np.zeros((n, K)), np.zeros(n), np.zeros(n)
         size = max(1, most // S)
         for start in range(0, n, size):
             part = given.iloc[start : start + size]
             m = len(part)
-            frame, total = {}, np.zeros(m * S)
-            self._rows = m * S
+            N = m * S
+            frame, total = {}, np.zeros(N)
+            same = rng and rng(0, D)
+            self._rows = N
             for c in used:
                 if c in grid:
                     values, edges = grid[c]
                     k = np.tile(spots[c], m)
-                    if edges is None:
-                        X, earlier = self._inputs(c, frame)
-                        P = self.models[c].chances(X, self._place(frame, earlier), draw)
-                    else:
-                        P = self._slice_chances(c, frame, edges, draw)
-                    total += np.log(np.maximum(P[np.arange(m * S), k], 1e-300))
-                    frame[c] = np.asarray(values)[k]
+                    full = k < len(values)
+                    P = self._steps(c, frame, draw) if edges is None else self._slice_chances(c, frame, edges, draw)
+                    e = self._empty(c, frame, N, draw)
+                    chance = np.where(full, P[np.arange(N), np.minimum(k, len(values) - 1)] * (1 - e), e)
+                    total += np.log(np.maximum(chance, 1e-300))
+                    text = self.columns[c].text
+                    frame[c] = np.array([*values, None if text else np.nan], dtype=object if text else float)[k]
                 elif c in hidden:
-                    frame[c] = self._draw(c, frame, rng)
+                    frame[c] = self._draw(c, frame, same, draw)
                 elif c != name:
                     frame[c] = np.repeat(part[c].to_numpy(), S)
                     total += self._log_chance(c, frame, draw)
             W = total.reshape(m, S)
             W = np.exp(W - W.max(1, keepdims=True))
+            W /= W.sum(1, keepdims=True)
+            here = slice(start, start + size)
             if last:
-                if slices is None:
-                    X, earlier = self._inputs(name, frame)
-                    P = self.models[name].chances(X, self._place(frame, earlier), draw)
-                else:
-                    P = self._slice_chances(name, frame, slices, draw)
+                e = self._empty(name, frame, N, draw).reshape(m, S)
+                gone[here] = (W * e).sum(1)
+                W = W * (1 - e)
+                P = self._steps(name, frame, draw) if slices is None else self._slice_chances(name, frame, slices, draw)
                 T = np.einsum("ij,ijk->ik", W, P.reshape(m, S, K))
+                if slices is not None:
+                    X, _ = self._inputs(name, frame)
+                    average[here] = (W * self.models[name].mean(X, draw).reshape(m, S)).sum(1) / W.sum(1)
             else:
-                T = W.reshape(m, K, -1).sum(2)
-            out[start : start + size] = T / T.sum(1, keepdims=True)
-        return out
+                T = W.reshape(m, K + (name in self.gaps), -1).sum(2)
+                gone[here], T = T[:, K:].sum(1), T[:, :K]
+            out[here] = T / T.sum(1, keepdims=True)
+            if not self.columns[name].text and not (last and slices is not None):
+                average[here] = out[here] @ np.asarray(support, float)
+        return out, average, gone
+
+    # ---- big states
+
+    def _meet(self, c, want, frame, n, draw):
+        """Chance that column c is in the wanted range or values, given the earlier columns, and how to draw it there."""
+        m, col = self.models[c], self.columns[c]
+        filled = 1 - self._empty(c, frame, n, draw)
+        if col.kind == "number":
+            X, _ = self._inputs(c, frame)
+            if not isinstance(want, tuple):
+                piles = {at: i for i, at in enumerate(m.piles)}
+                which = [_pile(col, piles, w) for w in _as_list(want)]
+                P = m._parts(X, draw)[3][:, [i + 1 for _, i in which]]
+                values = np.array([at for at, _ in which])
+                return filled * P.sum(1), lambda u: values[_pick(P, u)]
+            low, high = (m.cdf(np.array([w]), X, draw)[:, 0] if np.isfinite(w) else np.full(n, float(w > 0)) for w in want)
+            return filled * np.maximum(high - low, 0), lambda u: m.quantile(low + u * (high - low), X, draw)
+        P = self._steps(c, frame, draw)
+        if isinstance(want, tuple):
+            v = np.asarray(col.levels, float)
+            keep = np.flatnonzero((v > want[0]) & (v <= want[1]))
+        else:
+            keep = np.array(sorted({col.find(w) for w in _as_list(want)}))
+        values = np.array(col.levels, dtype=object if col.text else float)[keep]
+        P = P[:, keep]
+        return filled * P.sum(1), lambda u: values[_pick(P, u)]
+
+    def _walk(self, state, n, until=None, draw=None, seed=0):
+        """Made-up rows that all meet a state, and a weight for each: how likely such a row was to meet it.
+
+        The average weight is the share of the state. With `until`, only the columns before that one are made.
+        """
+        stop = len(self.order) if until is None else self.order.index(until)
+        rng = np.random.default_rng(seed)
+        frame, weight = {}, np.ones(n)
+        self._rows = n
+        for c in self.order[:stop]:
+            if c in state:
+                chance, place = self._meet(c, state[c], frame, n, draw)
+                weight = weight * chance
+                frame[c] = place(rng.uniform(size=n))
+            else:
+                frame[c] = self._draw(c, frame, rng, draw)
+        return frame, weight
+
+    def share(self, state, draw=None, rows=4000):
+        """Share of a big state, from the system alone."""
+        last = max(state, key=self.order.index)
+        frame, weight = self._walk({c: w for c, w in state.items() if c != last}, rows, until=last, draw=draw)
+        self._rows = rows
+        return float((weight * self._meet(last, state[last], frame, rows, draw)[0]).mean())
 
     def sample(self, n, seed=0):
-        """Made-up rows from the system. No real row is stored, so none is copied."""
-        rng = np.random.default_rng(seed)
-        frame = {}
-        self._rows = n
-        for c in self.order:
-            frame[c] = self._draw(c, frame, rng)
-        return pd.DataFrame(frame)
+        """Made-up rows from the system."""
+        return pd.DataFrame(self._walk({}, n, seed=seed)[0])
 
-    def effect(self, state, name, before, after, rows=2000, level=0.95):
+    def effect(self, state, name, before, after, rows=2000):
         """How the share of a state moves when one input goes from `before` to `after`, the others held fixed.
 
         The share is that of the state's last column (in the order of the energy) among rows that meet its
-        other conditions. This describes the table. It does not prove cause.
+        other conditions. This describes the table. It does not prove cause. Returns the change and a 95%
+        interval. The interval holds the chosen shape of the energy fixed.
         """
         target = max(state, key=self.order.index)
         if self.order.index(name) > self.order.index(target):
             raise ValueError(f"{name} comes after {target} in the energy; build with {target} last to ask this")
+        for value in (before, after):
+            if self.columns[name].text:
+                self.columns[name].find(value)
         others = {c: want for c, want in state.items() if c != target and c != name}
-        base, seed = pd.DataFrame(), 1
-        while len(base) < rows and seed < 50:
-            more = self.sample(rows, seed=seed)
-            base, seed = pd.concat([base, more[inside(more, others)]]), seed + 1
-        base = base.iloc[:rows][self.order[: self.order.index(target)]]
+        frame, weight = self._walk(others, rows, until=target, seed=1)
+        weight = weight / weight.sum()
+        self._rows = rows
 
         def change(d):
-            now, then = (self.ask(target, base.assign(**{name: v}), d).chance(state[target]) for v in (after, before))
-            return float(np.mean(now - then))
+            at = lambda v: self._meet(target, state[target], frame | {name: np.full(rows, v)}, rows, d)[0]  # noqa: E731
+            return float(weight @ (at(after) - at(before)))
 
-        draws = [change(d) for d in range(self.draws)]
-        a = (1 - level) / 2
-        return change(None), *np.quantile(draws, [a, 1 - a])
+        m, error = change(None), np.std([change(d) for d in range(self.draws)], ddof=1)
+        return m, m - 1.96 * error, m + 1.96 * error
+
+    def kinds(self, frame, names, cells=4):
+        """One number for each kind of row: labels and steps as they are, numbers cut into equal groups."""
+        code = np.zeros(len(next(iter(frame.values()))), np.int64)
+        for c in names:
+            col = self.columns[c]
+            if col.kind == "number":
+                v = np.asarray(frame[c], float)
+                cuts = np.unique(np.interp(np.arange(1, cells) / cells, np.linspace(0, 1, 101), col.quantiles))
+                k, size = np.where(np.isnan(v), -1, np.searchsorted(cuts, v)), len(cuts) + 2
+            else:
+                k, size = col.codes(frame[c]), len(col.levels) + 1
+            code = code * size + k + 1
+        return code
+
+    def room(self, state, names, cells=4, draw=None, rows=20_000):
+        """How many different kinds of row the system puts inside a state, always from the same number of rows."""
+        frame, weight = self._walk(state, rows, draw=draw)
+        if weight.sum() == 0:
+            return 0.0
+        spot = (np.arange(rows) + 0.5) / rows
+        pick = np.minimum(np.searchsorted(np.cumsum(weight) / weight.sum(), spot), rows - 1)
+        return room(self.kinds({c: np.asarray(frame[c])[pick] for c in names}, names, cells))
 
     # ---- saving
 
     def save(self, path):
+        """Write one file. It holds no rows, but it is not anonymous: where every column is a label or a step it can
+        hold the number of rows at every place, and numbers leave 101 of their quantiles."""
         arrays = {}
 
         def pack(value, key):
@@ -565,12 +800,14 @@ class System:
                 return {"kind": type(value).__name__, "parts": pack(inner, key), "column": of}
             return value
 
+        path = str(path) if str(path).endswith(".npz") else f"{path}.npz"
         meta = pack({k: v for k, v in self.__dict__.items() if not k.startswith("_")}, "s")
         np.savez_compressed(path, meta=np.array(json.dumps(meta)), **arrays)
 
 
 def load(path):
     """Read a saved system. Nothing in the file is executed."""
+    path = path if str(path).endswith(".npz") else f"{path}.npz"
     with np.load(path, allow_pickle=False) as f:
         meta, arrays = json.loads(str(f["meta"])), {k: f[k] for k in f.files if k != "meta"}
     columns = {}
@@ -617,21 +854,34 @@ def _better(new, old):
     return d.mean() > d.std() / np.sqrt(len(d))
 
 
-def build(table, last=None, groups=None, time=False, plain=False, logs=True, draws=100, seed=0, only_last=False):
+def build(table, last=None, groups=None, time=False, plain=False, logs=True, draws=100, seed=0, only_last=False, order="best"):
     """Build a system from a table, with no settings to choose.
 
-    last:   the column (or columns) to put last in the energy. The default keeps the table's order.
+    last:   the column (or columns) to put last in the energy, for questions about how it moves.
     groups: labels of rows that belong together, such as people in one firm.
     time:   True when rows are in time order.
     plain:  only the straight valley, which reproduces ordinary regression and logit exactly.
     only_last: fit the last column alone. Each column is fitted separately, so its fit is the same.
+    order:  "best" tries a few orders of the other columns and keeps the one that does best on held-out rows.
+            "table" keeps the order of the table. The order changes what the energy can express.
+
+    Columns with a single value, or with nothing in them, are left out and listed in `dropped`.
     """
     s = System()
-    s.n, s.draws, s.plain = len(table), draws, plain
-    s.columns, s.models, s.report = {}, {}, {}
     table = table.reset_index(drop=True)
-    tail = [last] if isinstance(last, str) else list(last or [])
-    s.order = [c for c in table.columns if c not in tail] + tail
+    for c in table.columns:
+        if pd.api.types.is_numeric_dtype(table[c]) and np.isinf(table[c].to_numpy(float, na_value=np.nan)).any():
+            raise ValueError(f"{c} holds an infinite value")
+    s.dropped = [c for c in table.columns if table[c].nunique() < 2]
+    table = table.drop(columns=s.dropped)
+    s.n, s.draws, s.plain = len(table), draws, plain
+    s.columns, s.models, s.gaps, s.report = {}, {}, {}, {}
+    tail = [c for c in ([last] if isinstance(last, str) else list(last or [])) if c not in s.dropped]
+    s.names = list(table.columns)
+    front = [c for c in s.names if c not in tail]
+    s.order = front + tail
+    if not s.order:
+        raise ValueError("no column has two different values")
     rng = np.random.default_rng(seed)
     fold = _folds(s.n, groups, time, seed)
     if time:
@@ -639,31 +889,75 @@ def build(table, last=None, groups=None, time=False, plain=False, logs=True, dra
     else:
         unit = np.arange(s.n) if groups is None else np.unique(groups, return_inverse=True)[1]
     weights = rng.exponential(size=(unit.max() + 1, draws))[unit] - 1  # Bayesian bootstrap of rows, groups or blocks
-    frame = {}
     s._rows = s.n
-    for j, c in enumerate(s.order):
-        col = s.columns[c] = Column(c, table[c], logs and not plain)
-        frame[c] = table[c].to_numpy()
-        if col.kind == "number":
-            x = pd.Series(frame[c]).dropna().to_numpy(float)
-            col.quantiles = np.quantile(x, np.linspace(0, 1, 101))
-            reach = 3 * x.std()
-            col.low, col.high = float(x.min() * 0.2 if col.log else x.min() - reach), float(x.max() * 5 if col.log else x.max() + reach)
-        earlier = s.order[:j]
-        if only_last and j < len(s.order) - 1:
-            continue
+    frame = {c: table[c].to_numpy() for c in s.names}
+    s.columns = {c: Column(c, table[c], plain or not logs) for c in s.names}
+    done = {}
+
+    def fit(c, before):
+        """Choices for one column given a set of earlier ones: held-out log chances, and a way to finish the fit."""
+        earlier = [e for e in s.names if e in before]
+        if (c, tuple(earlier)) in done:
+            return done[c, tuple(earlier)]
         designs = {}
 
-        def design(rich, earlier=earlier, designs=designs):
+        def design(rich):
             if rich not in designs:
                 designs[rich] = s._design(frame, earlier, rich)
             return designs[rich]
 
-        richness = ["line"] if plain or not earlier else ["line", "bends", "crosses"]
-        richness = [r for r in richness if r == "line" or design(r).shape[1] <= min(s.n / 5, 400)]
+        def allowed(rich):
+            return rich in ("line", "level") or (not plain and bool(earlier) and design(rich).shape[1] <= min(s.n / 5, 400))
+
         have = ~pd.isna(table[c]).to_numpy()
-        fit = _fit_steps if col.kind != "number" else _fit_number
-        s.models[c], s.report[c] = fit(s, col, frame, earlier, design, richness, fold, have, weights, plain)
+        held, ends = np.zeros(s.n), []
+        if not have.all():
+            chance, end = _fit_steps(s, None, (~have).astype(int), 2, design, allowed, fold, weights, plain, None)
+            held += chance
+            ends.append(lambda: s.gaps.__setitem__(c, Steps(s.columns[c], **end()[0])))
+        pick = lambda rich: design(rich)[have]  # noqa: E731
+        col = s.columns[c]
+        if col.kind == "number":
+            chance, last_step = _fit_number(
+                col, np.asarray(frame[c], float)[have], pick, allowed, fold[have], weights[have], bool(earlier), plain
+            )
+            kind = Valley
+        else:
+            place = None if plain or not earlier else s._place(frame, earlier)
+            k = col.codes(frame[c])[have]
+            place = None if place is None else place[have]
+            K, kind, chance = len(col.levels), Steps, None
+            if K <= FREE:
+                chance, last_step = _fit_steps(s, col, k, K, pick, allowed, fold[have], weights[have], plain, place)
+            if col.kind == "steps" and K >= 8:  # many ordered values: one valley over all of them comes first
+                y = np.asarray(frame[c], float)[have]
+                new, end = _fit_number(col, y, pick, allowed, fold[have], weights[have], bool(earlier), plain, rng)
+                if chance is None or not _better(chance, new):
+                    kind, chance, last_step = Valley, new, end
+        held[have] += chance
+
+        def finish():
+            for end in ends:
+                end()
+            parts, s.report[c] = last_step()
+            s.models[c] = kind(col, **parts)
+
+        done[c, tuple(earlier)] = held, finish
+        return done[c, tuple(earlier)]
+
+    def total(order):
+        return sum(fit(c, order[:j])[0] for j, c in enumerate(order))
+
+    if order == "best" and not only_last and not plain and len(front) > 1:
+        size = lambda c: s.columns[c].kind == "number"  # noqa: E731
+        best = total(s.order)
+        for other in (front[::-1], sorted(front, key=size), sorted(front, key=size, reverse=True)):
+            new = total(other + tail)
+            if _better(new, best):
+                s.order, best = other + tail, new
+    for j, c in enumerate(s.order):
+        if not only_last or j == len(s.order) - 1:
+            fit(c, s.order[:j])[1]()
     return s
 
 
@@ -682,21 +976,22 @@ def _draw_logit(X, B, k, ridge, weights):
     return B[None] + move.T.reshape(weights.shape[1], *B.shape)
 
 
-def _choose_logit(design, richness, k, K, fold, plain):
+def _choose_logit(design, allowed, k, K, fold, plain, pairs=True):
     """Richness and ridge by held-out log chance. Returns the choice and its held-out chances."""
     n = len(k)
     rows = np.arange(n)
     shares = np.empty((n, K))
     for f in np.unique(fold):
         shares[fold == f] = (np.bincount(k[fold != f], minlength=K) + 0.5) / ((fold != f).sum() + 0.5 * K)
-    best = ("line", np.inf, shares)
+    best, score = ("line", np.inf, shares), np.log(shares[rows, k])
     if plain:
         return "line", 0.0, shares
-    score = np.log(shares[rows, k])
-    for rich in richness:
+
+    def attempt(rich):
+        nonlocal best, score
         X = design(rich)
         if X.shape[1] == 1:
-            continue
+            return
         previous, start = None, {}
         for ridge in RIDGES:
             P = np.empty((n, K))
@@ -710,43 +1005,47 @@ def _choose_logit(design, richness, k, K, fold, plain):
             if previous is not None and new.mean() < previous:
                 break
             previous = new.mean()
+
+    for rich in ("line", "bends", "curves"):
+        if allowed(rich):
+            attempt(rich)
+    if pairs and allowed(best[0] + "+pairs"):
+        attempt(best[0] + "+pairs")
     return best
 
 
-def _fit_steps(s, col, frame, earlier, design, richness, fold, have, weights, plain):
-    k = col.codes(frame[col.name])[have]
-    K = len(col.levels)
-    pick = lambda rich: design(rich)[have]  # noqa: E731
-    rich, ridge, P = _choose_logit(pick, richness, k, K, fold[have], plain)
-    X = pick(rich)
-    B = fit_logit(X, k, K, ridge)
-    parts = dict(B=B, B_draws=_draw_logit(X, B, k, ridge, weights[have]), rich=[rich])
-    parts |= dict(a=np.inf, places=np.zeros(0, np.int64), visits=np.zeros((0, K)))
-    place = None if plain or not earlier else s._place(frame, earlier)
-    note = dict(terms=rich, ridge=ridge)
+def _fit_steps(s, col, k, K, design, allowed, fold, weights, plain, place):
+    """Cost of a label or step. Returns held-out log chances and a function that finishes the fit."""
+    rich, ridge, P = _choose_logit(design, allowed, k, K, fold, plain)
+    rows = np.arange(len(k))
+    score, a = np.log(np.maximum(P[rows, k], 1e-300)), np.inf
     if place is not None:
-        place = place[have]
-        rows = np.arange(len(k))
         held = np.zeros((len(k), K))
-        for f in np.unique(fold[have]):
-            tr, te = fold[have] != f, fold[have] == f
+        for f in np.unique(fold):
+            tr, te = fold != f, fold == f
             u, i = np.unique(place[tr], return_inverse=True)
             n = np.zeros((len(u), K))
             np.add.at(n, (i, k[tr]), 1)
             at = np.minimum(np.searchsorted(u, place[te]), len(u) - 1)
             held[te] = np.where((u[at] == place[te])[:, None], n[at], 0)
-        score = np.log(np.maximum(P[rows, k], 1e-300))
-        for a in (300.0, 100.0, 30.0, 10.0, 3.0):
-            new = np.log(np.maximum(((held + a * P) / (held.sum(1, keepdims=True) + a))[rows, k], 1e-300))
+        for worth in (300.0, 100.0, 30.0, 10.0, 3.0):
+            new = np.log(np.maximum(((held + worth * P) / (held.sum(1, keepdims=True) + worth))[rows, k], 1e-300))
             if _better(new, score):
-                parts["a"], score = a, new
-        if np.isfinite(parts["a"]):
+                a, score = worth, new
+
+    def finish():
+        X = design(rich)
+        B = fit_logit(X, k, K, ridge)
+        parts = dict(B=B, B_draws=_draw_logit(X, B, k, ridge, weights), rich=[rich], a=a)
+        parts |= dict(places=np.zeros(0, np.int64), visits=np.zeros((0, K)))
+        if np.isfinite(a):
             u, i = np.unique(place, return_inverse=True)
             parts["visits"] = np.zeros((len(u), K))
             np.add.at(parts["visits"], (i, k), 1)
             parts["places"] = u
-        note["visits worth"] = parts["a"]
-    return Steps(col, **parts), note
+        return parts, dict(terms=rich, ridge=ridge) | ({} if place is None else {"visits worth": a})
+
+    return score, finish
 
 
 def _curve(r, blend, narrow=1.0):
@@ -764,34 +1063,45 @@ def _curve(r, blend, narrow=1.0):
     return f / (g[1] - g[0]), (F - F[0]) / (F[-1] - F[0])
 
 
-def _fit_number(s, col, frame, earlier, design, richness, fold, have, weights, plain):
-    y = np.asarray(frame[col.name], float)[have]
-    fold, weights = fold[have], weights[have]
-    pick = lambda rich: design(rich)[have]  # noqa: E731
+def _piles(y):
+    """Values that hold 5% of the rows and are three times as common as the two values on either side."""
     value, count = np.unique(y, return_counts=True)
-    piles = [] if plain else [float(v) for v in value[count >= max(PILE * len(y), 10)]]
+    near = np.array([np.r_[count[max(i - 2, 0) : i], count[i + 1 : i + 3]].mean() if len(count) > 1 else 0 for i in range(len(count))])
+    return [float(v) for v in value[(count >= max(PILE * len(y), 10)) & (count >= 3 * near)]]
+
+
+def _fit_number(col, y, pick, allowed, fold, weights, given, plain, rng=None):
+    """Cost of a number, or of ordered steps. Returns held-out log chances (densities) and a way to finish the fit.
+
+    Steps are first spread evenly over the room between them. The valley is fitted to the spread values, and the
+    chance of a step is the share of the valley above its room, so gaps between steps are not taken for states.
+    """
+    piles = [] if plain else _piles(y)
     pile = np.zeros(len(y), int)
     for i, at in enumerate(piles):
         pile[y == at] = i + 1
-    parts = dict(piles=piles)
-    note = {}
-    if piles:
-        rich_p, ridge_p, _ = _choose_logit(pick, richness, pile, len(piles) + 1, fold, plain)
-        X = pick(rich_p)
-        parts["P"] = fit_logit(X, pile, len(piles) + 1, ridge_p)
-        parts["P_draws"] = _draw_logit(X, parts["P"], pile, ridge_p, weights)
-        note["piles at"] = piles
-    else:
-        rich_p = "line"
-        parts["P"], parts["P_draws"] = np.zeros((1, 0)), np.zeros((weights.shape[1], 1, 0))
+    rich_p, ridge_p, P_held = (
+        _choose_logit(pick, allowed, pile, len(piles) + 1, fold, plain) if piles else ("line", 0.0, np.ones((len(y), 1)))
+    )
+    held = np.log(np.maximum(P_held[np.arange(len(y)), pile], 1e-300))
     free = pile == 0
     t, f, w = col.scale(y[free]), fold[free], weights[free]
+    if col.kind == "steps":
+        L = np.array(col.levels)
+        middle = (L[1:] + L[:-1]) / 2
+        ends = np.r_[2 * L[0] - middle[0], middle, 2 * L[-1] - middle[-1]]
+        at = np.abs(t[:, None] - L).argmin(1)
+        t = ends[at] + rng.uniform(size=len(t)) * np.diff(ends)[at]
+        held[free] += np.log(np.diff(ends)[at])
     n = len(t)
+    inner = lambda rich: pick(rich)[free]  # noqa: E731
 
     # where the bottom of the valley is
     best, resid = None, None
-    for rich in richness:
-        X = pick(rich)[free]
+
+    def attempt(rich):
+        nonlocal best, resid
+        X = inner(rich)
         for ridge in (0.0,) if plain else (*RIDGES, 0.0):
             if ridge == 0 and not plain and n < 3 * X.shape[1]:
                 continue
@@ -801,32 +1111,49 @@ def _fit_number(s, col, frame, earlier, design, richness, fold, have, weights, p
             if best is None or (rich == best[0] and (e**2).mean() < (resid**2).mean()) or _better(-(e**2), -(resid**2)):
                 best, resid = (rich, ridge), e
 
+    for rich in ("line", "bends", "curves"):
+        if allowed(rich):
+            attempt(rich)
+    if given and allowed(best[0] + "+pairs"):
+        attempt(best[0] + "+pairs")
+
     # its shape, measured around the line, or in place when the states sit at fixed values
-    shape, score, shape_note = _fit_shape(lambda q: pick(q)[free], resid, f, w, richness, earlier, plain)
-    if not plain and earlier:
+    shape, score, shape_note, end = _fit_shape(inner, allowed, resid, f, w, given, plain)
+    if not plain and given:
         level = np.empty(n)
         for k in np.unique(f):
             level[f == k] = t[f == k] - t[f != k].mean()
-        other, new, other_note = _fit_shape(lambda q: pick(q)[free], level, f, w, richness, earlier, plain)
+        other, new, other_note, other_end = _fit_shape(inner, allowed, level, f, w, given, plain)
         if len(other["edges"]) and _better(new, score):
-            best, resid, shape, shape_note = ("level", 0.0), level, other, other_note
-    parts |= shape
-    rich_b, ridge_b = best
-    X = pick(rich_b)[free]
-    b = fit_line(X, t, ridge_b)
-    e = t - X @ b
-    parts["b"] = b
-    if plain:
-        parts["s"] = float(np.sqrt((e**2).mean()))
-    A = X.T @ X
-    A[np.diag_indices_from(A)] += ridge_b * (np.arange(len(A)) > 0) + 1e-10 * np.trace(A) / len(A)
-    parts["b_draws"] = b + np.linalg.solve(A, X.T @ (w * e[:, None])).T
-    parts["s_draws"] = parts["s"] * np.sqrt(np.maximum(1 + (w * (e**2)[:, None]).mean(0) / (e**2).mean(), 1e-6))
-    parts["rich"] = [rich_b, parts.pop("rich_r"), rich_p]
-    return Valley(col, **parts), note | dict(line=rich_b, ridge=ridge_b) | shape_note
+            best, resid, shape, score, shape_note, end = ("level", 0.0), level, other, new, other_note, other_end
+    held[free] += score - (t if col.log else 0)
+
+    def finish():
+        parts, note = dict(piles=piles, P=np.zeros((1, 0)), P_draws=np.zeros((weights.shape[1], 1, 0))), {}
+        if piles:
+            X = pick(rich_p)
+            parts["P"] = fit_logit(X, pile, len(piles) + 1, ridge_p)
+            parts["P_draws"] = _draw_logit(X, parts["P"], pile, ridge_p, weights)
+            note["piles at"] = piles
+        parts.update(shape | end())
+        rich_b, ridge_b = best
+        X = inner(rich_b)
+        b = fit_line(X, t, ridge_b)
+        e = t - X @ b
+        parts["b"] = b
+        if plain:
+            parts["s"] = float(np.sqrt((e**2).mean()))
+        A = X.T @ X
+        A[np.diag_indices_from(A)] += ridge_b * (np.arange(len(A)) > 0) + 1e-10 * np.trace(A) / len(A)
+        parts["b_draws"] = b + np.linalg.solve(A, X.T @ (w * e[:, None])).T
+        parts["s_draws"] = parts["s"] * np.sqrt(np.maximum(1 + (w * (e**2)[:, None]).mean(0) / (e**2).mean(), 1e-6))
+        parts["rich"] = [rich_b, parts.pop("rich_r"), rich_p]
+        return parts, note | dict(line=rich_b, ridge=ridge_b) | shape_note
+
+    return held, finish
 
 
-def _fit_shape(pick, resid, f, w, richness, earlier, plain):
+def _fit_shape(pick, allowed, resid, f, w, given, plain):
     """Shape of the valley from held-out misses, then how that shape changes with the inputs."""
     n, g = len(resid), Valley.GRID
     s = float(np.sqrt((resid**2).mean()))
@@ -845,12 +1172,13 @@ def _fit_shape(pick, resid, f, w, richness, earlier, plain):
                 new = held_out(blend, narrow)
                 if new.mean() > score.mean():
                     best, score = (blend, narrow), new
-    parts = dict(s=s, edges=np.zeros(0), R=np.zeros((1, 0)), R_draws=np.zeros((w.shape[1], 1, 0)), rich_r="line")
+    parts = dict(s=s, edges=np.zeros(0))
     parts["base"], parts["base_cdf"] = _curve(r, *best)
     note = dict(base=f"{best[0]:.0%} smoothed visits")
     score = score - np.log(s)  # back to the scale of the column, so that two versions can be compared
-    if plain or not earlier or n < 100:
-        return parts, score, note
+    same = lambda: dict(R=np.zeros((1, 0)), R_draws=np.zeros((w.shape[1], 1, 0)), rich_r="line")  # noqa: E731
+    if plain or not given or n < 100:
+        return parts, score, note, same
 
     # cells of equal numbers of rows, with cuts moved onto the ridges between valleys
     m = int(np.clip(np.sqrt(n) / 2, 8, 16))
@@ -861,61 +1189,68 @@ def _fit_shape(pick, resid, f, w, richness, earlier, plain):
     edges = np.sort(np.r_[np.quantile(r, level), ridges])
     cell = np.searchsorted(edges, r, side="left")
     m = len(edges) + 1
-    rich, ridge, P = _choose_logit(pick, [q for q in richness if q != "crosses"], cell, m, f, plain)
+    rich, ridge, P = _choose_logit(pick, allowed, cell, m, f, plain, pairs=False)
     base = np.empty((n, m))
     for k in np.unique(f):
         F = np.interp(edges, g, _curve(r[f != k], *best)[1])
         base[f == k] = np.diff(np.r_[0.0, F, 1.0])
     rows = np.arange(n)
-    gain = np.log(P[rows, cell]) - np.log(np.maximum(base[rows, cell], 1e-12))
-    if np.isfinite(ridge) and _better(score + gain, score):
+    gain = np.log(np.maximum(P[rows, cell], 1e-300)) - np.log(np.maximum(base[rows, cell], 1e-12))
+    if not (np.isfinite(ridge) and _better(score + gain, score)):
+        return parts, score, note, same
+    parts["edges"] = edges
+    note["shape"] = f"{m} cells, {len(ridges)} ridges, {rich}, ridge {ridge:g}"
+
+    def finish():
         X = pick(rich)
-        parts |= dict(edges=edges, R=fit_logit(X, cell, m, ridge), rich_r=rich)
-        parts["R_draws"] = _draw_logit(X, parts["R"], cell, ridge, w)
-        note["shape"] = f"{m} cells, {len(ridges)} ridges, {rich}, ridge {ridge:g}"
-        score = score + gain
-    return parts, score, note
+        R = fit_logit(X, cell, m, ridge)
+        return dict(R=R, R_draws=_draw_logit(X, R, cell, ridge, w), rich_r=rich)
+
+    return parts, score + gain, note, finish
 
 
 # ---------------------------------------------------------------- the page that replaces the regression table
 
 
-def page(system, table, states, moves=(), ways=None, cells=4):
-    """One line per named state.
+def page(system, states, moves=(), ways=None, table=None, kinds=None, cells=4, room_draws=20):
+    """One line per named state. Everything comes from the saved system; the table is not needed.
 
     states: {name: {column: value, list of values, or (low, high]}}
     moves:  [(column, before, after)], how the share of each state moves with that input.
     ways:   {name: (ways into the state, ways into everything else)} when somebody knows them.
+    table:  if given, the page also shows how many rows are in each state and their share, to check the system.
+    kinds:  the columns that make a kind of row. The default leaves out every column that names a state,
+            because a state cut out of a column cannot spread over it.
 
-    room:   how many different kinds of row are really seen inside, out of those seen in the whole table.
-            Numbers are cut into `cells` equal groups to make the kinds.
+    share:  from the system, with a 95% interval that respects groups or time blocks.
+    room:   how many kinds of row are in use inside the state, always from equally many made-up rows.
     pull:   log odds beyond the ways. Without a count the cause is "not settled".
     """
-    kinds = np.zeros(len(table), np.int64)
-    for c in system.order:
-        col, v = system.columns[c], table[c]
-        k = pd.qcut(v, cells, labels=False, duplicates="drop").fillna(-1).to_numpy() if col.kind == "number" else col.codes(v)
-        kinds = kinds * (int(k.max()) + 2) + (k + 1).astype(np.int64)
-    everything = room(kinds)
+    if kinds is None:
+        kinds = [c for c in system.names if not any(c in state for state in states.values())] or list(system.names)
+
+    def with_error(value, n):
+        return value(None), np.array([value(d) for d in range(min(n, system.draws))])
+
+    def rooms(state):
+        m, again = with_error(lambda d: system.room(state, kinds, cells, d, 20_000 if d is None else 8_000), room_draws)
+        error = 1.96 * np.log(again).std(ddof=1) if len(again) > 1 else np.nan
+        return m, m * np.exp(-error), m * np.exp(error)
+
+    everything = rooms({})
     lines = []
     for name, state in states.items():
-        here = inside(table, state)
-        n, N = int(here.sum()), len(table)
-        s = split((n, N - n), None if ways is None or name not in ways else ways[name])
-        low, high = 1 / (1 + np.exp(-(s.total + np.array([-1.96, 1.96]) * s.error)))
-        line = dict(
-            state=name,
-            rows=n,
-            share=n / N,
-            share_low=low,
-            share_high=high,
-            cause=s.cause,
-            ways=s.ways,
-            pull=s.pull,
-            break_even=s.break_even,
-            room=room(kinds[here]),
-            room_all=everything,
-        )
+        share, again = with_error(lambda d, state=state: system.share(state, d, 4000 if d is None else 1500), system.draws)
+        odds = lambda p: np.log(p) - np.log1p(-p)  # noqa: E731
+        error = float(odds(np.clip(again, 1e-12, 1 - 1e-12)).std(ddof=1)) if len(again) > 1 else np.nan
+        s = split((share, 1 - share), None if ways is None or name not in ways else ways[name], error)
+        line = dict(state=name)
+        if table is not None:
+            here = inside(table, state)
+            line |= dict(rows=int(here.sum()), share_seen=float(here.mean()))
+        line |= dict(share=share, share_low=1 / (1 + np.exp(1.96 * error - s.total)), share_high=1 / (1 + np.exp(-1.96 * error - s.total)))
+        line |= dict(cause=s.cause, ways=s.ways, pull=s.pull, break_even=s.break_even)
+        line |= dict(zip(("room", "room_low", "room_high"), rooms(state)), room_all=everything[0])
         for column, before, after in moves:
             if column in state or system.order.index(column) > max(system.order.index(c) for c in state):
                 continue
