@@ -1,0 +1,11 @@
+what,value,error,system_says
+system,2.6659470035468313,,
+one logit per cut,2.686530292133197,,
+boosted trees,2.6875076987848905,,
+"regression, free shape",2.7000740616438463,,
+changing-width regression,2.7087087491016217,,
+regression,2.718546721956409,,
+quantile,2.73322057985565,,
+College goes with a bigger rise in the top fifth than fall in the bottom fifth,0.12296251063510619,0.016531550793691948,0.1169685686568238
+Well paid without college fills fewer kinds of life than low paid without college,0.6853147751141639,0.05447231566875942,0.7781185080244225
+"Among the well paid, no college is more common over 50 than under 35",0.0818984176275504,0.029277923555296882,0.11137334161507145
