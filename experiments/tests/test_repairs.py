@@ -10,7 +10,7 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "states"))
 from counting import Dial, compare, links, split, wells  # noqa: E402
-from system import Valley, build, load, page  # noqa: E402
+from system import Valley, _better, _win_again, build, load, page  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -226,8 +226,8 @@ def test_many_unknown_columns_give_one_answer_per_question():
 @pytest.mark.slow
 @pytest.mark.parametrize("world", ["straight", "bent"])
 def test_error_bars_cover_the_truth(world):
-    """The change in the chance of a high y when x moves from 0 to 1.5."""
-    hits = []
+    """The change in the chance of a high y when x moves from 0 to 1.5. Bars that are too wide are wrong too."""
+    hits, answers, bars = [], [], []
     curve = (lambda x: 0.6 * x) if world == "straight" else (lambda x: 0.5 * x**2)
     for w in range(60):
         r = np.random.default_rng(1000 + w)
@@ -237,7 +237,27 @@ def test_error_bars_cover_the_truth(world):
         up = lambda v: (stats.norm.sf(1.5 - curve(v)) * 2 + stats.norm.sf(1.0 - curve(v))) / 3  # noqa: E731, B023
         m, low, high = s.effect({"y": (1.5, np.inf)}, "x", 0, 1.5, rows=1000)
         hits.append(low <= up(1.5) - up(0) <= high)
+        answers.append(m)
+        bars.append((high - low) / 3.92)
     assert np.mean(hits) >= 0.88
+    # not knowing the shape makes the bars about a quarter too wide when the truth is straight
+    assert np.mean(bars) < 1.5 * np.std(answers)
+
+
+def test_a_resample_chooses_its_shape_by_the_rule_of_the_reported_fit():
+    """A freer shape is taken only when it is clearly better, in the table and in every resample of it."""
+    r = np.random.default_rng(0)
+    n = 1000
+    line = r.normal(size=n)
+    tried = {"line": (1.0, line), "bends": (1.0, line + 0.05 + r.normal(size=n)), "curves": (1.0, line - 0.3 + r.normal(size=n))}
+    same = np.zeros((n, 3))  # resamples that repeat the table itself
+    chosen = "bends" if _better(tried["bends"][1], line) else "line"
+    rivals, again = _win_again((chosen, *tried[chosen]), tried, same)
+    assert (again == 0).all() and [name for name, *_ in rivals] == [name for name in tried if name != chosen]
+    weights = r.poisson(1, size=(n, 400)) - 1.0
+    _, again = _win_again(("line", *tried["line"]), tried, weights)
+    direct = [_better(np.repeat(tried["bends"][1], w), np.repeat(line, w)) for w in (weights.T + 1).astype(int)]
+    assert abs(np.mean(again == 1) - np.mean(direct)) < 0.02
 
 
 @pytest.mark.parametrize("step", [1.0, 2.5])
@@ -279,3 +299,40 @@ def test_a_column_with_many_labels_works():
     assert high[0] - high[1] > 80
     back = s.ask("place", pd.DataFrame(dict(price=[235.0])))
     assert back.P.shape[1] == 28 and back.P[0, [i for i, v in enumerate(back.values) if v >= "p20"]].sum() > 0.8
+
+
+def _wide_table(n, labels, kinds):
+    r = np.random.default_rng(16)
+    d = pd.DataFrame({f"g{i}": r.choice(list("abcdefghij")[:kinds], n) for i in range(labels)})
+    d[["x0", "x1", "x2"]] = r.normal(size=(n, 3))
+    d["y"] = d.x0 + (d.g0 == "a") * d.x1 + r.normal(size=n)
+    return d
+
+
+def test_big_questions_are_answered_in_blocks_with_the_same_numbers(monkeypatch):
+    import system
+
+    d = _wide_table(800, 2, 3)
+    s = build(d, last="y", draws=2, order="table")
+    given = d[["y", "x1"]].iloc[:3]
+    whole = s.ask("x0", given)
+    monkeypatch.setattr(system, "CELLS", 50_000)
+    blocks = s.ask("x0", given)
+    assert np.allclose(whole.P, blocks.P, atol=1e-12) and np.allclose(whole.mean(), blocks.mean(), atol=1e-10)
+
+
+def test_a_big_design_is_not_held_in_memory():
+    import tracemalloc
+
+    d, name = _wide_table(500, 6, 10), "y"
+    s = build(d, last=name, draws=2, only_last=True)
+    s.models[name].rich = ["line+pairs"] * 3
+    n = 120_000
+    frame = {c: d[c].to_numpy()[np.arange(n) % len(d)] for c in s.names if c != name}
+    width = s._design({c: v[:1] for c, v in frame.items()}, s._earlier(name), "line+pairs").shape[1]
+    tracemalloc.start()
+    X, _ = s._inputs(name, frame)
+    assert len(X[0]) == n and (X[0] @ np.ones((width, 2))).shape == (n, 2)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert width > 800 and peak < 0.5e9 < n * width * 8  # the whole design would need more

@@ -48,7 +48,7 @@ On the first try 44 of 49 lines held. Five AI reviewers and a referee then found
 
 - That energy or entropy is the *reason* for the good scores in tests 8 to 12. A careful model of the whole table is.
 - That well-paid people without college "fill twice as many kinds of life". Most of that was part-time work.
-- That the error bars cover everything. They take the chosen shape of the model as given.
+- That the first error bars were right. They took the chosen shape of the model as given, and covered a curved truth in 84% of cases instead of 95%. A check that runs slowly had not been run on them. Each resample now chooses the shape again: 92 to 95% on curves, and 97.5% on straight lines, where the bars are about a quarter too wide.
 
 ## Run it
 

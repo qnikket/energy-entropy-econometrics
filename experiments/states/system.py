@@ -27,6 +27,7 @@ FEW = 40  # a number with at most this many different values is treated as steps
 FREE = 20  # with more steps than this, every step having a cost of its own is not tried
 PILE = 0.05  # a value holding this share of the rows, and three times as common as its neighbours, is a state of its own
 KNOTS = {"bends": (0.25, 0.5, 0.75), "curves": (0.05, 0.1, 0.2, 0.35, 0.5, 0.65, 0.8, 0.9, 0.95)}  # where a line may bend
+CELLS = 20_000_000  # no array of inputs is made larger than this: bigger ones are made in blocks of rows
 
 
 # ---------------------------------------------------------------- small solvers
@@ -116,6 +117,24 @@ def curvature(X, B, ridge):
 
 def chances(X, B):
     return _softmax(np.c_[np.zeros(len(X)), X @ B])
+
+
+def _blocks(rows, width):
+    size = max(1, CELLS // max(1, width))
+    return [slice(i, i + size) for i in range(0, rows, size)]
+
+
+class _Rows:
+    """Inputs that are too big to hold: each block of rows is made when it is needed, and then dropped."""
+
+    def __init__(self, make, rows, width):
+        self.make, self.rows, self.width = make, rows, width
+
+    def __len__(self):
+        return self.rows
+
+    def __matmul__(self, B):
+        return np.concatenate([self.make(part) @ B for part in _blocks(self.rows, self.width)])
 
 
 # ---------------------------------------------------------------- columns
@@ -214,7 +233,32 @@ class Column:
 # ---------------------------------------------------------------- the cost of one column, given earlier ones
 
 
-class Steps:
+class _Fitted:
+    """What labels and numbers share: resamples in which another richness of the inputs won."""
+
+    swap, others = (), ()
+
+    def _other(self, draw):
+        """The richness and costs of a resample, when they are not those of the chosen model."""
+        if draw is None or not len(self.swap) or self.swap[draw] == 0:
+            return None
+        rich, own = self.others[self.swap[draw] - 1]
+        at = int((self.swap[:draw] == self.swap[draw]).sum())
+        return rich, {name: v[at] for name, v in own.items()}
+
+    def terms(self, draw=None):
+        """Richness of the inputs, for each part of the model."""
+        other = self._other(draw)
+        return self.rich if other is None else [other[0], *self.rich[1:]]
+
+    def _get(self, name, draw):
+        if draw is None:
+            return getattr(self, name)
+        other = self._other(draw)
+        return other[1][name] if other and name in other[1] else getattr(self, name + "_draws")[draw]
+
+
+class Steps(_Fitted):
     """Cost of a column with a few possible values: labels or steps.
 
     chance = (visits here + a * chance from the energy) / (all visits here + a)
@@ -228,7 +272,7 @@ class Steps:
         self.__dict__.update(parts)
 
     def chances(self, X, place=None, draw=None):
-        P = chances(X[0], self.B if draw is None else self.B_draws[draw])
+        P = chances(X[0], self._get("B", draw))
         if np.isfinite(self.a) and place is not None:
             spot = np.minimum(np.searchsorted(self.places, place), len(self.places) - 1)
             known = self.places[spot] == place
@@ -238,7 +282,7 @@ class Steps:
         return P
 
 
-class Valley:
+class Valley(_Fitted):
     """Cost of a number: a straight valley, plus whatever the straight valley misses.
 
     line:   where the bottom of the valley is.
@@ -254,16 +298,22 @@ class Valley:
         self.__dict__.update(parts)
 
     def _parts(self, X, draw):
-        pick = lambda name: getattr(self, name) if draw is None else getattr(self, name + "_draws")[draw]  # noqa: E731
+        pick = lambda name: self._get(name, draw)  # noqa: E731
         line = X[0] @ pick("b")
         ratio = chances(X[1], pick("R")) if len(self.edges) else np.ones((len(line), 1))
         pile = chances(X[2], pick("P")) if len(self.piles) else np.ones((len(line), 1))
         return line, pick("s"), ratio, pile
 
-    def cdf(self, points, X, draw=None):
+    def cdf(self, points, X, draw=None, made=None):
         """Chance of being at or below each point, one row per case. `points` may be (m,) or (rows, m)."""
-        line, scale, ratio, pile = self._parts(X, draw)
+        line, scale, ratio, pile = made or self._parts(X, draw)
         points = np.atleast_2d(np.asarray(points, float))
+        parts = _blocks(len(line), points.shape[1])
+        if len(parts) < 2:
+            return self._cdf(points, line, scale, ratio, pile)
+        return np.concatenate([self._cdf(points if len(points) == 1 else points[i], line[i], scale, ratio[i], pile[i]) for i in parts])
+
+    def _cdf(self, points, line, scale, ratio, pile):
         t = self.column.scale(points.ravel()).reshape(points.shape)
         t = np.where(points <= 0, -np.inf, t) if self.column.log else t
         r = (t - line[:, None]) / scale
@@ -310,26 +360,31 @@ class Valley:
         mass = np.gradient(self.base_cdf)
         mass = mass / mass.sum()
         if self.column.log or len(self.edges):
-            if len(self.edges):
-                k = np.searchsorted(self.edges, mid, side="left")
-                size = np.bincount(k, mass, ratio.shape[1])
-                W = ratio[:, k] / size[k] * mass
-            else:
-                W = np.broadcast_to(mass, (len(line), len(mid)))
-            value = line[:, None] + scale * mid
-            inner = (W * np.exp(np.minimum(value, 700))).sum(1) if self.column.log else (W * value).sum(1)
+            parts = _blocks(len(line), len(mid))
+            inner = np.concatenate([self._inner(line[i], scale, ratio[i], mid, mass) for i in parts])
         else:
             inner = line + scale * (mass @ mid)
         return pile[:, 0] * inner + pile[:, 1:] @ np.asarray(self.piles, float)
 
+    def _inner(self, line, scale, ratio, mid, mass):
+        """Average of the values that are not in a pile."""
+        W = np.broadcast_to(mass, (len(line), len(mid)))
+        if len(self.edges):
+            k = np.searchsorted(self.edges, mid, side="left")
+            size = np.bincount(k, mass, ratio.shape[1])
+            W = ratio[:, k] / size[k] * mass
+        value = line[:, None] + scale * mid
+        return (W * np.exp(np.minimum(value, 700))).sum(1) if self.column.log else (W * value).sum(1)
+
     def quantile(self, u, X, draw=None):
         """The value below which a share u of the chance lies, one per row."""
-        line, scale, _, _ = self._parts(X, draw)
+        made = self._parts(X, draw)
+        line, scale, _, _ = made
         back = np.exp if self.column.log else np.asarray
         low, high = np.full(len(line), -12.0), np.full(len(line), 12.0)
         for _ in range(42):
             middle = (low + high) / 2
-            below = self.cdf(back(line + scale * middle)[:, None], X, draw)[:, 0] < u
+            below = self.cdf(back(line + scale * middle)[:, None], X, draw, made)[:, 0] < u
             low, high = np.where(below, middle, low), np.where(below, high, middle)
         y = back(line + scale * high)
         for at in self.piles:
@@ -429,6 +484,11 @@ def room(cells):
     return float(np.exp(-(p * np.log(p) / (1 - (1 - p) ** N)).sum()))
 
 
+def _miss(again, value):
+    """Typical distance of the resamples from the reported answer."""
+    return float(np.sqrt(((np.asarray(again) - value) ** 2).sum() / (len(again) - 1))) if len(again) > 1 else np.nan
+
+
 def _pick(P, u):
     """Which column of P each row falls in, for even random numbers u."""
     total = np.maximum(P.sum(1), 1e-300)
@@ -486,24 +546,32 @@ class System:
             code = code * (len(self.columns[c].levels) + 1) + self.columns[c].codes(frame[c]) + 1
         return code
 
-    def _inputs(self, name, frame, model=None):
+    def _inputs(self, name, frame, model=None, draw=None):
         m = model or self.models[name]
+        rich = m.terms(draw)
         earlier = self._earlier(name)
-        made = {}
-        for r in m.rich:
-            if r not in made:
-                made[r] = self._design(frame, earlier, r)
-        return [made[r] for r in m.rich], earlier
+        made = {r: self._make(frame, earlier, r) for r in dict.fromkeys(rich)}
+        return [made[r] for r in rich], earlier
+
+    def _make(self, frame, names, rich):
+        """The inputs, or a recipe for them when they would be too big to hold."""
+        used = {c: frame[c] for c in names}
+        n = len(next(iter(used.values()))) if used else self._rows
+        if n * len(names) and rich != "level":
+            width = self._design({c: v[:1] for c, v in used.items()}, names, rich).shape[1]
+            if n * width > CELLS:
+                return _Rows(lambda part: self._design({c: v[part] for c, v in used.items()}, names, rich), n, width)
+        return self._design(frame, names, rich)
 
     def _steps(self, name, frame, draw=None):
-        X, earlier = self._inputs(name, frame)
+        X, earlier = self._inputs(name, frame, draw=draw)
         return self.models[name].chances(X, self._place(frame, earlier), draw)
 
     def _empty(self, name, frame, n, draw=None):
         """Chance that the cell is empty, given the earlier columns."""
         if name not in self.gaps:
             return np.zeros(n)
-        X, _ = self._inputs(name, frame, self.gaps[name])
+        X, _ = self._inputs(name, frame, self.gaps[name], draw)
         return self.gaps[name].chances(X, None, draw)[:, 1]
 
     def _log_chance(self, name, frame, draw=None):
@@ -517,7 +585,7 @@ class System:
         if gap.all():
             return out
         if self.columns[name].kind == "number":
-            X, _ = self._inputs(name, frame)
+            X, _ = self._inputs(name, frame, draw=draw)
             seen = self.models[name].log_density(np.where(gap, self.columns[name].quantiles[50], np.asarray(v, float)), X, draw)
         else:
             k = self.columns[name].codes(v)
@@ -581,14 +649,14 @@ class System:
         return list(value), edges
 
     def _slice_chances(self, name, frame, edges, draw):
-        X, _ = self._inputs(name, frame)
+        X, _ = self._inputs(name, frame, draw=draw)
         F = self.models[name].cdf(edges, X, draw)
         F[:, 0], F[:, -1] = 0.0, 1.0
         return np.maximum(np.diff(F, axis=1), 1e-300)
 
     def _draw(self, c, frame, rng, draw=None):
         """One made-up value per row for a column, given the earlier ones. Empty cells are made up too."""
-        X, earlier = self._inputs(c, frame)
+        X, earlier = self._inputs(c, frame, draw=draw)
         m, col = self.models[c], self.columns[c]
         if col.kind == "number":
             y = m.draw_values(X, rng, draw)
@@ -664,7 +732,7 @@ class System:
                 P = self._steps(name, frame, draw) if slices is None else self._slice_chances(name, frame, slices, draw)
                 T = np.einsum("ij,ijk->ik", W, P.reshape(m, S, K))
                 if slices is not None:
-                    X, _ = self._inputs(name, frame)
+                    X, _ = self._inputs(name, frame, draw=draw)
                     average[here] = (W * self.models[name].mean(X, draw).reshape(m, S)).sum(1) / W.sum(1)
             else:
                 T = W.reshape(m, K + (name in self.gaps), -1).sum(2)
@@ -681,7 +749,7 @@ class System:
         m, col = self.models[c], self.columns[c]
         filled = 1 - self._empty(c, frame, n, draw)
         if col.kind == "number":
-            X, _ = self._inputs(c, frame)
+            X, _ = self._inputs(c, frame, draw=draw)
             if not isinstance(want, tuple):
                 piles = {at: i for i, at in enumerate(m.piles)}
                 which = [_pile(col, piles, w) for w in _as_list(want)]
@@ -734,7 +802,7 @@ class System:
 
         The share is that of the state's last column (in the order of the energy) among rows that meet its
         other conditions. This describes the table. It does not prove cause. Returns the change and a 95%
-        interval. The interval holds the chosen shape of the energy fixed.
+        interval. Each resample picks the shape of the energy again.
         """
         target = max(state, key=self.order.index)
         if self.order.index(name) > self.order.index(target):
@@ -751,7 +819,8 @@ class System:
             at = lambda v: self._meet(target, state[target], frame | {name: np.full(rows, v)}, rows, d)[0]  # noqa: E731
             return float(weight @ (at(after) - at(before)))
 
-        m, error = change(None), np.std([change(d) for d in range(self.draws)], ddof=1)
+        m = change(None)
+        error = _miss([change(d) for d in range(self.draws)], m)
         return m, m - 1.96 * error, m + 1.96 * error
 
     def kinds(self, frame, names, cells=4):
@@ -961,6 +1030,31 @@ def build(table, last=None, groups=None, time=False, plain=False, logs=True, dra
     return s
 
 
+def _win_again(chosen, tried, weights):
+    """The shape every resample would have chosen, by the rule of the reported fit: a freer one must be clearly better.
+
+    chosen:  name, ridge and held-out scores of the reported fit
+    tried:   ridge and held-out scores by name, in the order they were tried
+    Returns the shapes that were not chosen, and for every resample 0 (the chosen one) or the number of another.
+    """
+    path = [(name, *(chosen[1:] if name == chosen[0] and np.isfinite(chosen[1]) else own)) for name, own in tried.items()]
+    if not path:
+        return [], np.zeros(0, int)
+    if not np.isfinite(chosen[1]):  # no link at all is where the search starts
+        path.insert(0, chosen)
+    at = next(i for i, p in enumerate(path) if p[2] is chosen[2])
+    now = np.zeros(weights.shape[1], int)
+    for j, (name, _, new) in enumerate(path[1:], 1):
+        for i in np.unique(now):
+            if name.endswith("+pairs") and path[i][0] != name[: -len("+pairs")]:
+                continue
+            draws = np.flatnonzero(now == i)
+            gain, W = new - path[i][2], 1 + weights[:, draws]
+            mean, square = gain @ W / W.sum(0), gain**2 @ W / W.sum(0)
+            now[draws[mean > np.sqrt(np.maximum(square - mean**2, 0) / len(gain))]] = j
+    return path[:at] + path[at + 1 :], np.where(now == at, 0, now + (now < at))
+
+
 def _draw_logit(X, B, k, ridge, weights):
     """Error bars in one step: reweight the visits, move the costs once toward the new balance."""
     if np.isinf(ridge) and X.shape[1] > 1:  # only the constant can move
@@ -976,16 +1070,27 @@ def _draw_logit(X, B, k, ridge, weights):
     return B[None] + move.T.reshape(weights.shape[1], *B.shape)
 
 
+def _draw_line(X, b, t, ridge, weights, scale):
+    """The same one step for a line and for the width around it."""
+    e = t - X @ b
+    A = X.T @ X
+    A[np.diag_indices_from(A)] += ridge * (np.arange(len(A)) > 0) + 1e-10 * np.trace(A) / len(A)
+    wider = np.maximum(1 + (weights * (e**2)[:, None]).mean(0) / (e**2).mean(), 1e-6)
+    return b + np.linalg.solve(A, X.T @ (weights * e[:, None])).T, scale * np.sqrt(wider)
+
+
 def _choose_logit(design, allowed, k, K, fold, plain, pairs=True):
-    """Richness and ridge by held-out log chance. Returns the choice and its held-out chances."""
+    """Richness and ridge by held-out log chance. Returns the choice with its held-out chances, and the best of
+    every richness that was tried."""
     n = len(k)
     rows = np.arange(n)
     shares = np.empty((n, K))
     for f in np.unique(fold):
         shares[fold == f] = (np.bincount(k[fold != f], minlength=K) + 0.5) / ((fold != f).sum() + 0.5 * K)
     best, score = ("line", np.inf, shares), np.log(shares[rows, k])
+    tried = {}
     if plain:
-        return "line", 0.0, shares
+        return ("line", 0.0, shares), tried
 
     def attempt(rich):
         nonlocal best, score
@@ -1002,6 +1107,8 @@ def _choose_logit(design, allowed, k, K, fold, plain, pairs=True):
             new = np.log(np.maximum(P[rows, k], 1e-300))
             if _better(new, score) or (best[0] == rich and new.mean() > score.mean()):
                 best, score = (rich, ridge, P), new
+            if rich not in tried or new.mean() > tried[rich][1].mean():
+                tried[rich] = ridge, new
             if previous is not None and new.mean() < previous:
                 break
             previous = new.mean()
@@ -1011,14 +1118,15 @@ def _choose_logit(design, allowed, k, K, fold, plain, pairs=True):
             attempt(rich)
     if pairs and allowed(best[0] + "+pairs"):
         attempt(best[0] + "+pairs")
-    return best
+    return best, tried
 
 
 def _fit_steps(s, col, k, K, design, allowed, fold, weights, plain, place):
     """Cost of a label or step. Returns held-out log chances and a function that finishes the fit."""
-    rich, ridge, P = _choose_logit(design, allowed, k, K, fold, plain)
+    (rich, ridge, P), tried = _choose_logit(design, allowed, k, K, fold, plain)
     rows = np.arange(len(k))
     score, a = np.log(np.maximum(P[rows, k], 1e-300)), np.inf
+    others, again = _win_again((rich, ridge, score), tried, weights)
     if place is not None:
         held = np.zeros((len(k), K))
         for f in np.unique(fold):
@@ -1037,7 +1145,13 @@ def _fit_steps(s, col, k, K, design, allowed, fold, weights, plain, place):
         X = design(rich)
         B = fit_logit(X, k, K, ridge)
         parts = dict(B=B, B_draws=_draw_logit(X, B, k, ridge, weights), rich=[rich], a=a)
-        parts |= dict(places=np.zeros(0, np.int64), visits=np.zeros((0, K)))
+        parts |= dict(places=np.zeros(0, np.int64), visits=np.zeros((0, K)), swap=again, others=[])
+        for i, (r, g, _) in enumerate(others):
+            own = np.zeros((0, 0, 0))
+            if (again == i + 1).any():
+                X = design(r)
+                own = _draw_logit(X, fit_logit(X, k, K, g), k, g, weights[:, again == i + 1])
+            parts["others"].append((r, dict(B=own)))
         if np.isfinite(a):
             u, i = np.unique(place, return_inverse=True)
             parts["visits"] = np.zeros((len(u), K))
@@ -1081,7 +1195,7 @@ def _fit_number(col, y, pick, allowed, fold, weights, given, plain, rng=None):
     for i, at in enumerate(piles):
         pile[y == at] = i + 1
     rich_p, ridge_p, P_held = (
-        _choose_logit(pick, allowed, pile, len(piles) + 1, fold, plain) if piles else ("line", 0.0, np.ones((len(y), 1)))
+        _choose_logit(pick, allowed, pile, len(piles) + 1, fold, plain)[0] if piles else ("line", 0.0, np.ones((len(y), 1)))
     )
     held = np.log(np.maximum(P_held[np.arange(len(y)), pile], 1e-300))
     free = pile == 0
@@ -1097,7 +1211,7 @@ def _fit_number(col, y, pick, allowed, fold, weights, given, plain, rng=None):
     inner = lambda rich: pick(rich)[free]  # noqa: E731
 
     # where the bottom of the valley is
-    best, resid = None, None
+    best, resid, tried = None, None, {}
 
     def attempt(rich):
         nonlocal best, resid
@@ -1110,6 +1224,8 @@ def _fit_number(col, y, pick, allowed, fold, weights, given, plain, rng=None):
                 e[f == k] = t[f == k] - X[f == k] @ fit_line(X[f != k], t[f != k], ridge)
             if best is None or (rich == best[0] and (e**2).mean() < (resid**2).mean()) or _better(-(e**2), -(resid**2)):
                 best, resid = (rich, ridge), e
+            if rich not in tried or (e**2).mean() < (tried[rich][1] ** 2).mean():
+                tried[rich] = ridge, e
 
     for rich in ("line", "bends", "curves"):
         if allowed(rich):
@@ -1125,8 +1241,11 @@ def _fit_number(col, y, pick, allowed, fold, weights, given, plain, rng=None):
             level[f == k] = t[f == k] - t[f != k].mean()
         other, new, other_note, other_end = _fit_shape(inner, allowed, level, f, w, given, plain)
         if len(other["edges"]) and _better(new, score):
+            tried = {}
             best, resid, shape, score, shape_note, end = ("level", 0.0), level, other, new, other_note, other_end
     held[free] += score - (t if col.log else 0)
+    squares = {} if plain else {name: (ridge, -(e**2)) for name, (ridge, e) in tried.items()}
+    others, again = _win_again((*best, -(resid**2)), squares, w)
 
     def finish():
         parts, note = dict(piles=piles, P=np.zeros((1, 0)), P_draws=np.zeros((weights.shape[1], 1, 0))), {}
@@ -1139,14 +1258,18 @@ def _fit_number(col, y, pick, allowed, fold, weights, given, plain, rng=None):
         rich_b, ridge_b = best
         X = inner(rich_b)
         b = fit_line(X, t, ridge_b)
-        e = t - X @ b
         parts["b"] = b
         if plain:
-            parts["s"] = float(np.sqrt((e**2).mean()))
-        A = X.T @ X
-        A[np.diag_indices_from(A)] += ridge_b * (np.arange(len(A)) > 0) + 1e-10 * np.trace(A) / len(A)
-        parts["b_draws"] = b + np.linalg.solve(A, X.T @ (w * e[:, None])).T
-        parts["s_draws"] = parts["s"] * np.sqrt(np.maximum(1 + (w * (e**2)[:, None]).mean(0) / (e**2).mean(), 1e-6))
+            parts["s"] = float(np.sqrt(((t - X @ b) ** 2).mean()))
+        parts["b_draws"], parts["s_draws"] = _draw_line(X, b, t, ridge_b, w, parts["s"])
+        parts |= dict(swap=again, others=[])
+        for i, (r, g, e) in enumerate(others):
+            own = np.zeros((0, 0)), np.zeros(0)
+            if (again == i + 1).any():
+                X = inner(r)
+                scale = parts["s"] * np.sqrt(e.mean() / -(resid**2).mean())
+                own = _draw_line(X, fit_line(X, t, g), t, g, w[:, again == i + 1], scale)
+            parts["others"].append((r, dict(b=own[0], s=own[1])))
         parts["rich"] = [rich_b, parts.pop("rich_r"), rich_p]
         return parts, note | dict(line=rich_b, ridge=ridge_b) | shape_note
 
@@ -1189,7 +1312,7 @@ def _fit_shape(pick, allowed, resid, f, w, given, plain):
     edges = np.sort(np.r_[np.quantile(r, level), ridges])
     cell = np.searchsorted(edges, r, side="left")
     m = len(edges) + 1
-    rich, ridge, P = _choose_logit(pick, allowed, cell, m, f, plain, pairs=False)
+    (rich, ridge, P), _ = _choose_logit(pick, allowed, cell, m, f, plain, pairs=False)
     base = np.empty((n, m))
     for k in np.unique(f):
         F = np.interp(edges, g, _curve(r[f != k], *best)[1])
@@ -1229,20 +1352,21 @@ def page(system, states, moves=(), ways=None, table=None, kinds=None, cells=4, r
     if kinds is None:
         kinds = [c for c in system.names if not any(c in state for state in states.values())] or list(system.names)
 
-    def with_error(value, n):
-        return value(None), np.array([value(d) for d in range(min(n, system.draws))])
+    def with_error(value, n, rows, fewer):
+        """The answer, the same answer from fewer made-up rows, and the resamples from equally few."""
+        return value(None, rows), value(None, fewer), np.array([value(d, fewer) for d in range(min(n, system.draws))])
 
     def rooms(state):
-        m, again = with_error(lambda d: system.room(state, kinds, cells, d, 20_000 if d is None else 8_000), room_draws)
-        error = 1.96 * np.log(again).std(ddof=1) if len(again) > 1 else np.nan
+        m, near, again = with_error(lambda d, rows: system.room(state, kinds, cells, d, rows), room_draws, 20_000, 8_000)
+        error = 1.96 * _miss(np.log(again), np.log(near)) if m > 0 else np.nan
         return m, m * np.exp(-error), m * np.exp(error)
 
     everything = rooms({})
     lines = []
     for name, state in states.items():
-        share, again = with_error(lambda d, state=state: system.share(state, d, 4000 if d is None else 1500), system.draws)
-        odds = lambda p: np.log(p) - np.log1p(-p)  # noqa: E731
-        error = float(odds(np.clip(again, 1e-12, 1 - 1e-12)).std(ddof=1)) if len(again) > 1 else np.nan
+        share, near, again = with_error(lambda d, rows, state=state: system.share(state, d, rows), system.draws, 4000, 1500)
+        odds = lambda p: np.log(np.clip(p, 1e-12, 1 - 1e-12)) - np.log1p(-np.clip(p, 1e-12, 1 - 1e-12))  # noqa: E731
+        error = _miss(odds(again), odds(near))
         s = split((share, 1 - share), None if ways is None or name not in ways else ways[name], error)
         line = dict(state=name)
         if table is not None:

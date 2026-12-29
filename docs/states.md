@@ -80,7 +80,7 @@ Each $c_j$ has single terms, bends and pair terms in the earlier columns. Each $
 - **Numbers start as a straight valley**, which is ordinary regression. Bends, uneven widths, extra valleys and pile-ups are added only when held-out rows ask for them.
 - **Visits count more the more there are.** Where rows repeat, the chance is $(n_s + a p_s) / (N + a)$. Here $p_s$ comes from the energy, and $a$ is picked on held-out rows.
 - **No equal chances are assumed**, not at the start and not as a goal. Shannon entropy does favour equal weights, so room is reported and never maximized.
-- **Error bars** come from reweighting rows, groups or blocks of time, with the shape of the model held as chosen. They are saved with the system, so new questions can be asked without the table.
+- **Error bars** come from reweighting rows, groups or blocks of time, where every reweighted table chooses the shape of the model again by the same rule. In invented tables a 95% bar covered the truth in 92 to 95% of cases when the truth was a curve, and in 97.5% when it was a straight line, where the bars are about a quarter wider than needed. They are saved with the system, so new questions can be asked without the table.
 - **The saved file is not a way to protect privacy.** It holds no rows as such, but where every column is a label it can hold the number of rows at every place. It is not smaller than the table either.
 - **The order of the columns** matters with finite data, so a few orders are tried on held-out rows.
 

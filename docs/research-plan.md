@@ -461,7 +461,17 @@ The brief defines energy as the cost of a configuration or a transformation, and
 
 Three parts of the first round are closer to the brief: the deformation energy for digits, which searches over hidden moves of the image; the option prices, where an energy over final prices is learned; and the simulations in section 1. The prototype is one special case, in which the hidden question is which past row this case resembles.
 
-So the first round says little about the main idea. It shows that a *fixed* distance does not beat numeric methods given the same knowledge. It does not show whether a *learned* energy over outcomes would, and it used entropy over outcomes only in option pricing. This is no promise that the wider idea wins. With one outcome on a grid, a learned energy is a conditional density model, which statistics already has. How the plan should change is being worked out.
+So the first round says little about the main idea. It shows that a *fixed* distance does not beat numeric methods given the same knowledge. It does not show whether a *learned* energy over outcomes would, and it used entropy over outcomes only in option pricing. This is no promise that the wider idea wins. With one outcome on a grid, a learned energy is a conditional density model, which statistics already has. Section 8.9 gives the change of plan.
+
+### 8.9 Change of plan: states, not regressions
+
+The project now builds one system of states from a whole table and asks it questions, where today a regression is run for each question. [`docs/states.md`](states.md) sets out the idea. Three things follow for this plan.
+
+1. **The central question is new.** Is a state common because something pulls rows in, or because there are many ways to be in it? One table cannot answer that, so the count has to come from outside. Without a count the system says "not settled".
+2. **The bar is a tie, not a win.** With a known count the split is a Poisson regression with an offset or a composite link model. A specialist who counts the ways will do as well. The gain is over the common practice of leaving the count out, and it has to be shown question by question.
+3. **The estimator of section 4 is one part, not the whole.** Its weights usually tied good methods and never clearly beat them. It stays in the plan for irregular data and unequal visits.
+
+Two rounds of tests followed: [twelve tests of the system](../experiments/states/README.md) and [four questions from finance and economics](../experiments/questions/README.md). Their data now count as development data too. Sections 9 and 10 will be rewritten once the direction is settled.
 
 ---
 
