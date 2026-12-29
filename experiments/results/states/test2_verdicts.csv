@@ -1,0 +1,6 @@
+test,claim,passed,evidence
+2,Plain system equals OLS and logit,True,"largest relative gap in a slope: OLS 3e-12, logit 4e-11"
+2,"100 rows, 20 inputs: within 10% of the better of OLS and ridge",True,"error states 1.246, OLS 1.282, ridge 1.228, average only 2.020"
+2,"300 rows, 20 inputs: within 10% of the better of OLS and ridge",True,"error states 1.071, OLS 1.075, ridge 1.071, average only 2.003"
+2,"1000 rows, 20 inputs: within 10% of the better of OLS and ridge",True,"error states 1.020, OLS 1.020, ridge 1.020, average only 1.991"
+2,"3000 rows, 20 inputs: within 10% of the better of OLS and ridge",True,"error states 1.010, OLS 1.010, ridge 1.010, average only 1.999"

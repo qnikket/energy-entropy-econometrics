@@ -126,6 +126,19 @@ def test_links_find_a_line_and_a_bend():
     assert found == {(0, 1), (2, 3)}
 
 
+def test_links_with_groups():
+    r = np.random.default_rng(3)
+    g = np.repeat(np.arange(60), 5)
+    X = r.normal(size=(60, 3))[g] + 0.3 * r.normal(size=(300, 3))
+    X[:, 2] += X[:, 0]
+    mixed = r.permutation(300)  # the rows of a group need not stand together
+    for order in (np.arange(300), mixed):
+        found, warnings = links(X[order], groups=g[order])
+        assert (0, 2) in {f[:2] for f in found} and not warnings
+    odd = np.repeat(np.arange(24), np.arange(1, 25))
+    assert links(X, groups=odd)[1]  # every group has its own size: the approximate way, with a warning
+
+
 # ---------------------------------------------------------------- the system
 
 def test_plain_system_is_ols():

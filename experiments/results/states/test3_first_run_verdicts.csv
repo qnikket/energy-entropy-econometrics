@@ -1,0 +1,8 @@
+test,claim,passed,evidence
+3,"Unrelated columns, plain: alarms in at most 6.4% of tables",True,5.8%
+3,"Unrelated columns, skewed and tied: alarms in at most 6.4% of tables",True,6.0%
+3,"Unrelated columns, groups of six: alarms in at most 6.4% of tables",False,6.5%
+3,"Unrelated columns, slow series: alarms in at most 6.4% of tables",True,5.3%; warned in 99.8%
+3,"Unrelated columns, random walks: alarms in at most 6.4% of tables",True,5.2%; warned in 100.0%
+3,Warns on random walks,True,100.0%
+3,Finds a link of 0.3 in at least 80%,True,93.5%

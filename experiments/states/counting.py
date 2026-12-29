@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 import numpy as np
+import pandas as pd
 from numba import njit
 from scipy import stats
 from scipy.ndimage import gaussian_filter1d
@@ -358,8 +359,10 @@ def links(X, time=False, groups=None, draws=199, cells=4, level=0.05, seed=0):
     question only. It does not say whether a state is common through ways or through pull.
 
     Two measures per pair: a rank correlation, which uses order, and a cell table, which finds bends.
-    Rows in time order are shifted in time instead of shuffled. Rows in groups keep their groups
-    together. A wandering series is replaced by its changes, with a warning.
+    Rows in time order are shifted in time instead of shuffled. Rows in groups are shuffled as whole
+    groups, among groups of the same size, which is exact. When few groups share a size, the signs of
+    whole groups are flipped instead, which is close but gives slightly too many alarms, with a warning.
+    A wandering series is replaced by its changes, with a warning.
     """
     X = np.asarray(X, float)
     rng = np.random.default_rng(seed)
@@ -394,13 +397,31 @@ def links(X, time=False, groups=None, draws=199, cells=4, level=0.05, seed=0):
 
     if any(w == 0 for w in width):
         raise ValueError("a column has only one value")
-    if groups is None:
+    by_size = {}  # groups of the same size, each as its row numbers
+    if groups is not None:
+        for rows in pd.Series(np.arange(n)).groupby(np.asarray(groups)).indices.values():
+            by_size.setdefault(len(rows), []).append(rows)
+    blocks = [np.array(rows) for rows in by_size.values() if len(rows) >= 5]
+    if groups is None or 2 * sum(b.size for b in blocks) >= n:
+
+        def new_order():
+            if time:
+                return np.roll(np.arange(n), rng.integers(n // 10, n - n // 10))
+            if groups is None:
+                return rng.permutation(n)
+            order = np.arange(n)
+            for b in blocks:
+                order[b] = b[rng.permutation(len(b))]
+            return order
+
         seen, rho = measure(Z, B)
         top = np.empty(draws)
         for d in range(draws):
-            order = [np.roll(np.arange(n), rng.integers(n // 10, n - n // 10)) if time else rng.permutation(n) for _ in range(J)]
-            top[d] = measure(np.stack([Z[order[j], j] for j in range(J)], 1), np.hstack([basis[j][order[j]] for j in range(J)]))[0].max()
-    else:  # flip the sign of whole groups: valid for groups of any size
+            order = [new_order() for _ in range(J)]
+            shuffled = np.stack([Z[order[j], j] for j in range(J)], 1), np.hstack([basis[j][order[j]] for j in range(J)])
+            top[d] = measure(*shuffled)[0].max()
+    else:  # flip the sign of whole groups
+        warnings.append("few groups share a size, so the false alarm rate is nearer 6-7% than 5%")
         g = np.unique(groups, return_inverse=True)[1]
         m = g.max() + 1
         sums = lambda P: np.stack([np.bincount(g, c, m) for c in P.T], 1)  # noqa: E731
