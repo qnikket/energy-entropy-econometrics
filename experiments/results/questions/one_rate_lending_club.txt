@@ -1,0 +1,9 @@
+lending_club: loans at each rate, their part of the pile, and the polynomial's excess once they are left out
+   left_out  loans  on_target  share_of_pile  polynomial
+    nothing 129950       3520            NaN       0.314
+     12.12%   4843       1201          0.341      -0.103
+     11.99%   2396        519          0.147       0.161
+      7.62%   2601        130          0.037       0.287
+     10.99%   3181         68          0.019       0.332
+     11.67%    791         61          0.017       0.306
+the first 5  13812       1979          0.562      -0.452

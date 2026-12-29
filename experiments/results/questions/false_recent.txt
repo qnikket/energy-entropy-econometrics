@@ -14,10 +14,10 @@ line
 4.00                -0.08      -0.11 -0.18    0.13            0.35    -0.10 -0.14
                    alarms  typical_step  alarms, corrected for 12 looks
 method                                                                 
-counting the ways       1         0.071                               0
+counting the ways       0         0.071                               0
 no fix                  5         0.198                               3
-drop s<37               1         0.090                               0
-smallest error          3         0.117                               3
-uniform                 2         0.066                               0
+drop s<37               2         0.090                               0
+smallest error          4         0.117                               3
+uniform                 1         0.066                               0
 zda                     2         0.075                               0
 dsr                     4         0.096                               0

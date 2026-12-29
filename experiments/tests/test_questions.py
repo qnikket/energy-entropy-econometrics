@@ -99,3 +99,24 @@ def test_the_list_in_use_is_read_from_last_digits():
     x = pd.DataFrame(dict(share="a", day="20240101", last=np.round(np.round(v / use) * use, 2)))
     lists, w = shares.lists_used(x, pd.Series({"a|202401": 0.05}))[0.05, 2]
     assert dict(zip(lists, w))[0.05] == pytest.approx(0.6, abs=0.03) and dict(zip(lists, w))[1.0] == pytest.approx(0.3, abs=0.03)
+
+
+def test_articles_with_the_same_number_in_two_journals_are_two_articles(tmp_path):
+    d = pd.DataFrame(dict(mu_str=["1.20", "0.50", "0.70", "2.10"], sigma_str=["0.60", "0.21", "0.33", "1.00"], report="s", method="IV"))
+    d = d.assign(article=[1, 1, 1, 2], journal=["A", "B", "A", "A"], year=[2015, 2015, 2018, 2015], FINANCE=0)
+    d.to_stata(tmp_path / "MM_new.dta", write_index=False)
+    assert papers.recent(tmp_path).article.nunique() == 4
+
+
+@pytest.mark.parametrize("method", ["counting the ways", "no fix"])
+def test_equal_say_for_every_article(method):
+    """One article with 50 copies of its tests must not count more than the others."""
+
+    def read(x):
+        return printed.counting(printed.prepare(x), 1.96) if method == "counting the ways" else printed.published(method, x, 1.96)
+
+    d = _literature(0.0, n=3000)
+    many = pd.concat([d, *[d[d.article == 0]] * 50], ignore_index=True)
+    a, b = read(printed.one_say(d)), read(printed.one_say(many))
+    assert abs(a.step - b.step) < 0.03 * a.step_error and a.step_error == pytest.approx(b.step_error, rel=0.02)
+    assert abs(read(many).step - read(d).step) > 0.3 * a.step_error  # without it, that article does count more

@@ -242,10 +242,35 @@ def by_false_targets(t):
     return pd.DataFrame(out).set_index("method")
 
 
-if __name__ == "__main__":  # python payments.py worlds|real prosper|lending_club FILE [seeds]
+def one_rate(d, top=5):
+    """Which interest rates make the pile, and what the bunching polynomial says without each. Asked for by a reviewer."""
+    pay = payment(d["size"].to_numpy(), d.rate.to_numpy(), d.months.to_numpy())
+    on, rate = on_target(pay), d.rate.to_numpy()
+    out = [dict(left_out="nothing", loans=len(d), on_target=on.sum(), share_of_pile=np.nan, polynomial=bunching(pay)[0])]
+    count = pd.Series(rate[on]).value_counts()
+    groups = [(f"{r:.2%}", rate == r) for r in count.index[:top]] + [(f"the first {top}", np.isin(rate, count.index[:top]))]
+    for name, k in groups:
+        out.append(
+            dict(
+                left_out=name,
+                loans=k.sum(),
+                on_target=(on & k).sum(),
+                share_of_pile=(on & k).sum() / on.sum(),
+                polynomial=bunching(pay[~k])[0],
+            )
+        )
+    return pd.DataFrame(out)
+
+
+if __name__ == "__main__":  # python payments.py worlds|real|one_rate prosper|lending_club FILE [seeds or output]
     what, which, path = sys.argv[1:4]
     d = (prosper if which == "prosper" else lending_club)(path)
-    if what == "real":
+    if what == "one_rate":
+        t = one_rate(d)
+        print(f"{which}: loans at each rate, their part of the pile, and the polynomial's excess once they are left out")
+        print(t.round(3).to_string(index=False))
+        t.to_csv(sys.argv[4], index=False)
+    elif what == "real":
         t = readings(d, [0, *FALSE])
         print(f"{which}: {len(d)} loans, {d.cell.nunique()} cells")
         print(by_false_targets(t).round(3).to_string())

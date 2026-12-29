@@ -1,0 +1,9 @@
+prosper: loans at each rate, their part of the pile, and the polynomial's excess once they are left out
+   left_out  loans  on_target  share_of_pile  polynomial
+    nothing  75602       1357            NaN       0.035
+     25.11%    266        110          0.081      -0.053
+     20.24%    294         70          0.052      -0.015
+     11.99%    352         66          0.049      -0.014
+     24.99%    372         62          0.046      -0.004
+     15.35%    511         43          0.032       0.008
+the first 5   1795        351          0.259      -0.254

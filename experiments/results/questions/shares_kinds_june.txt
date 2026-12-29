@@ -1,0 +1,9 @@
+                                              days          unchanged        percent       
+when                                         after   before     after before   after before
+price          shares       band                                                           
+last trade     changed list 50 to 250      11754.0  12961.0     137.0  178.0    1.17   1.37
+                            below 50        4395.0   4854.0      77.0  328.0    1.75   6.76
+               same list    250 and above  23132.0  25136.0     199.0  242.0    0.86   0.96
+official close changed list 50 to 250      11754.0  12961.0      26.0  118.0    0.22   0.91
+                            below 50        4395.0   4854.0      74.0  299.0    1.68   6.16
+               same list    250 and above  23132.0  25136.0      53.0   51.0    0.23   0.20

@@ -51,7 +51,8 @@ def recent(folder, padded=True, coefficient_too=True):
     )
     d = d[d.report == "s"].reset_index(drop=True)
     x = digits(d.mu_str, d.sigma_str, padded, coefficient_too)
-    out = pd.concat([x, d[["method", "article", "journal", "year", "FINANCE"]]], axis=1)
+    x["article"] = d[["journal", "year", "article"]].astype(str).agg("|".join, axis=1)  # numbers start again in every journal
+    out = pd.concat([x, d[["method", "journal", "year", "FINANCE"]]], axis=1)
     return out[out.fine].drop(columns="fine").reset_index(drop=True)
 
 

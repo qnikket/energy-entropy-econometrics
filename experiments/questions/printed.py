@@ -104,8 +104,9 @@ def facts(knots=5, lines=LINES):
 class Fit:
     """Prices of the facts, their covariance (rows of one article move together), and the curve."""
 
-    def __init__(self, b, cov, F, loss):
+    def __init__(self, b, cov, F, loss, by_article):
         self.b, self.cov, self.F, self.loss = b, cov, F, loss
+        self.by_article = by_article  # how far each article moves the prices
 
     def density(self, without=None):
         b = self.b.copy()
@@ -183,7 +184,7 @@ def fit(K, W, group, n, F, article, start=None, tol=1e-9, ridge=1e-6):
     score = n.T @ (A - B[group])  # one row per article
     m = score.shape[0]
     bread = np.linalg.pinv(H)
-    return Fit(b, bread @ (score.T @ score) @ bread * m / max(m - 1, 1), F, -old)
+    return Fit(b, bread @ (score.T @ score) @ bread * m / max(m - 1, 1), F, -old, score @ bread)
 
 
 def compact(d, window=WINDOW):
@@ -198,6 +199,13 @@ def compact(d, window=WINDOW):
     n = sparse.csr_matrix((d["n"].to_numpy(float) if "n" in d else np.ones(len(d)), (which, article)))
     sizes, group = np.unique(kinds[:, 1:], axis=0, return_inverse=True)
     return kinds, sizes, np.ravel(group), n
+
+
+def one_say(d, window=WINDOW):
+    """Give every article the same total weight, however many tests it prints in the window."""
+    d = d[in_window(d.c, d.s, d.r, window)]
+    tests = d.article.map(d.article.value_counts()).to_numpy(float)
+    return d.assign(n=len(d) / d.article.nunique() / tests)
 
 
 CLASSES = (10, 37)  # rows with few, some and many digits may follow different smooth curves
@@ -280,21 +288,23 @@ def _uniform(c, s, r, rng):
     return np.abs((c + rng.uniform(-0.5, 0.5, len(c))) * r / (s + rng.uniform(-0.5, 0.5, len(c))))
 
 
-def from_t(t, article, line, knots=5, h=0.2, window=WINDOW):
+def from_t(t, article, line, knots=5, h=0.2, window=WINDOW, weight=None):
     """The same step model for t-values that are taken as exact, and the usual share just above the line."""
     keep = (t > window[0]) & (t <= window[1])
+    weight = np.ones(keep.sum()) if weight is None else np.asarray(weight, float)[keep]
     t, article = t[keep], pd.factorize(article[keep])[0]
     at = np.minimum((t / STEP).astype(int), len(MIDDLE) - 1)
     bins, which = np.unique(at, return_inverse=True)
-    n = sparse.csr_matrix((np.ones(len(t)), (which, article)), (len(bins), article.max() + 1))
+    n = sparse.csr_matrix((weight, (which, article)), (len(bins), article.max() + 1))
     K = sparse.csr_matrix((np.ones(len(bins)), (np.arange(len(bins)), bins)), (len(bins), len(MIDDLE)))
     W = sparse.csr_matrix(((MIDDLE > window[0]) & (MIDDLE < window[1])).astype(float)[None])
     m = fit(K, W, np.zeros(len(bins), int), n, facts(knots, [*[a for a in LINES if abs(a - line) > 0.05], line]), None)
     near = np.abs(t - line) <= h
     above = (t[near] > line).astype(float)
-    p = above.mean()
-    e = np.bincount(article[near], above - p)
-    return Reading(*m.step(), p, float(np.sqrt((e**2).sum()) / near.sum()), m)
+    v = weight[near]
+    p = float(v @ above / v.sum())
+    e = np.bincount(article[near], v * (above - p))
+    return Reading(*m.step(), p, float(np.sqrt((e**2).sum()) / v.sum()), m)
 
 
 def _median(readings):
@@ -351,11 +361,12 @@ def draws_of(method, d, rng, times=20):
 def published(method, d, line, knots=5, rng=None, ready=None):
     """The answer of a published method about one line."""
     c, s, r, article = d.c.to_numpy(float), d.s.to_numpy(float), d.r.to_numpy(float), d.article.to_numpy()
+    w = d["n"].to_numpy(float) if "n" in d else np.ones(len(d))
     if method == "no fix":
-        return from_t(c * r / s, article, line, knots)
+        return from_t(c * r / s, article, line, knots, weight=w)
     if method == "drop s<37":
         keep = s >= 37
-        return from_t((c * r / s)[keep], article[keep], line, knots)
+        return from_t((c * r / s)[keep], article[keep], line, knots, weight=w[keep])
     if method == "smallest error":  # Faridani: the smallest standard error that would print the same
-        return from_t(c * r / (s - 0.5), article, line, knots)
-    return _median([from_t(t, article, line, knots) for t in ready])
+        return from_t(c * r / (s - 0.5), article, line, knots, weight=w)
+    return _median([from_t(t, article, line, knots, weight=w) for t in ready])

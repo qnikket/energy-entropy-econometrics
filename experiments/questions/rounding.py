@@ -5,6 +5,8 @@
     python rounding.py piles FOLDER SET     piles at simple fractions, forecast for articles that were not used
     python rounding.py answer FOLDER SET    the three usual lines, by method, journal and period (run once, last)
 
+    python rounding.py after FOLDER SET     checks that reviewers asked for once the answer was known
+
 SET is recent (2015 and 2018) or earlier (2005 to 2011). Set SMOKE=1 for a dry run on invented t-statistics that
 keep only the digits of the real standard errors.
 """
@@ -174,8 +176,42 @@ def answer(folder, which, workers=3):
     return t
 
 
+def _after(job):
+    """The jump as printed, counted, and the difference between the two, which share the same articles."""
+    folder, which, name, say, bends = job
+    d = load(folder, which)
+    d = d[groups(d, which)[name]]
+    d = p.one_say(d) if say == "every article" else d[p.in_window(d.c, d.s, d.r)]
+    d = d.reset_index(drop=True)
+    a, b = p.published("no fix", d, 1.96, knots=bends), p.counting(p.prepare(d), 1.96, knots=bends)
+    t = (d.c * d.r / d.s).to_numpy()
+    seen = (pd.unique(d.article[(t > p.WINDOW[0]) & (t <= p.WINDOW[1])]), pd.unique(d.article))  # the order of articles in each fit
+    apart = [pd.Series(v.fit.by_article[:, -1], names) for v, names in zip((a, b), seen)]
+    fall, error = a.step - b.step, float(np.sqrt((apart[0].sub(apart[1], fill_value=0) ** 2).sum()))
+    out = dict(group=name, counts_once=say, bends=bends, tests=len(d), articles=d.article.nunique())
+    for k, v in (("printed", a), ("counted", b)):
+        out |= {
+            k: np.expm1(v.step),
+            f"{k}_low": np.expm1(v.step - 1.96 * v.step_error),
+            f"{k}_high": np.expm1(v.step + 1.96 * v.step_error),
+        }
+    return out | dict(fall=fall, fall_error=error, share_gone=fall / a.step)
+
+
+def after(folder, which, workers=3):
+    names = ("all", "main tests") if which == "earlier" else ("all", "DID", "IV", "RCT", "RDD")
+    jobs = [(folder, which, g, say, bends) for g in names for say in ("every test", "every article") for bends in p.KNOTS]
+    with ProcessPoolExecutor(workers) as pool:
+        t = pd.DataFrame(pool.map(_after, jobs))
+    show = t.copy()
+    for k in ("printed", "counted"):
+        show[k] = [f"{a:+.0%} ({b:+.0%} to {c:+.0%})" for a, b, c in zip(t[k], t[f"{k}_low"], t[f"{k}_high"])]
+    print(show.drop(columns=[c for c in show if c.endswith(("_low", "_high"))]).round(3).to_string(index=False))
+    return t
+
+
 if __name__ == "__main__":
     what, folder, which = sys.argv[1:4]
-    t = dict(false=false_lines, coarse=coarse, piles=piles, answer=answer)[what](folder, which)
+    t = dict(false=false_lines, coarse=coarse, piles=piles, answer=answer, after=after)[what](folder, which)
     if len(sys.argv) > 4:
         t.to_csv(sys.argv[4], index=False)

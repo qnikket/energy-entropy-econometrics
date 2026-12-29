@@ -75,7 +75,7 @@ def month(x):
 
 
 def moves(x, step):
-    """Moves between neighbouring trading days, in steps. Days with a split or a bonus issue are left out."""
+    """Moves between neighbouring trading days, in steps. The files do not mark splits, so those days stay in: none is an unchanged day."""
     days = {d: i for i, d in enumerate(sorted(x.day.unique()))}
     x = x.assign(t=x.day.map(days), before=x.groupby("share")["last"].shift(), close_before=x.groupby("share").ClsPric.shift())
     ok = (x.t - x.groupby("share").t.shift() == 1) & (np.abs(x.PrvsClsgPric / x.close_before - 1) < 0.001) & (x.before > 0)
@@ -247,8 +247,8 @@ def rivals(old, new, scale=1.0):
     return out
 
 
-def forecast(folder, window):
-    """Everything but the outcome: old moves, the new days with their prices and price lists, and all forecasts."""
+def two_windows(folder, window):
+    """Prices and price lists before and after, the moves of shares seen in both, and which days have a new list."""
     (a, b), (c, d) = WINDOWS[window]
     x, y = prices(folder, a, b), prices(folder, c, d)
     s, t = price_step(x), price_step(y)
@@ -259,6 +259,12 @@ def forecast(folder, window):
     before = old.groupby("share").step.last()
     was = new.share.map(before)
     changed = (was != new.step).to_numpy()
+    return x, y, s, t, old, new, was, keep, changed
+
+
+def forecast(folder, window):
+    """Everything but the outcome: old moves, the new days with their prices and price lists, and all forecasts."""
+    x, y, s, t, old, new, was, keep, changed = two_windows(folder, window)
     # how much livelier the whole market was, read from shares whose price list never changed
     moved = new.share[changed].unique()
     r = lambda m: (m.k * m.step / m.price)[~m.share.isin(moved)].groupby(m.share).mean()  # noqa: E731
@@ -306,6 +312,27 @@ def compare(new, P, pick):
     return pd.DataFrame(rows).set_index("method")
 
 
+def by_price_kind(folder, window):
+    """Unchanged days by last trade and by the exchange's official close, before and after. Asked for by a reviewer."""
+    x, y, s, t, _, new, _, _, changed = two_windows(folder, window)
+    before = x.groupby("share")["last"].last()  # shares are sorted by their price before the change
+    names = {"changed list": set(new.share[changed]), "same list": set(new.share[~changed]) - set(new.share[changed])}
+    rows = []
+    for kind in ("last", "ClsPric"):
+        for when, z, steps in (("before", x, s), ("after", y, t)):
+            m = moves(z.assign(last=z[kind]), steps)
+            for name, shares in names.items():
+                g = m[m.share.isin(shares)]
+                for band, low, high in (("below 50", 0, 50), ("50 to 250", 50, 250), ("250 and above", 250, np.inf)):
+                    p = g.share.map(before)
+                    q = g[(p >= low) & (p < high)]
+                    if len(q) >= 200:
+                        rows.append(dict(price=kind, shares=name, band=band, when=when, days=len(q), unchanged=int((q.k == 0).sum())))
+    t = pd.DataFrame(rows).replace({"price": {"last": "last trade", "ClsPric": "official close"}})
+    t["percent"] = 100 * t.unchanged / t.days
+    return t.pivot(index=["price", "shares", "band"], columns="when", values=["days", "unchanged", "percent"])
+
+
 GROUPS = {
     "price list changed": lambda n, c: c,
     "changed, below 50": lambda n, c: c & (n.price < 50),
@@ -314,8 +341,11 @@ GROUPS = {
     "price list unchanged": lambda n, c: ~c,
 }
 
-if __name__ == "__main__":  # python shares.py FOLDER WINDOW [open]   Without "open" the outcome is not shown.
+if __name__ == "__main__":  # python shares.py FOLDER WINDOW [open|kinds]   Without "open" the outcome is not shown.
     folder, window = sys.argv[1:3]
+    if "kinds" in sys.argv:
+        print(by_price_kind(folder, window).round(2).to_string())
+        sys.exit()
     old, new, changed, swing, (model, used, after), P = forecast(folder, window)
     print(f"{window}: {new.share.nunique()} shares, {len(old)} days before, {len(new)} after, {changed.sum()} on a changed price list")
     print(f"market swing after / before {swing:.2f} (unchanged lists); tail {model.tail}")
