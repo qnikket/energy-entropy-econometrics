@@ -29,6 +29,11 @@ def slices(y, most=20):
             cuts = np.r_[cuts[np.abs(cuts - at) > gap / 10], at - gap, at + gap]
         cuts = np.unique(cuts)
         cuts = cuts[(cuts > v[0]) & (cuts < v[-1])]
+    return merged(y, cuts)
+
+
+def merged(y, cuts):
+    """Merge neighbouring slices until each holds at least 0.5% of the rows and five rows."""
     while len(cuts) > 1:
         held = np.bincount(np.searchsorted(cuts, y), minlength=len(cuts) + 1)
         i = int(held.argmin())
@@ -54,7 +59,10 @@ def score(F, y, cuts):
 def matrix(train, test):
     """Plain inputs: numbers as they are, dummies for labels, a marker for empty cells."""
     both = pd.concat([train, test])
-    both = pd.get_dummies(both, columns=[c for c in both if not pd.api.types.is_numeric_dtype(both[c])], drop_first=True, dtype=float)
+    text = [c for c in both if not pd.api.types.is_numeric_dtype(both[c])]
+    for c in text:
+        both[c] = both[c].astype(object).where(both[c].notna(), "(empty)")
+    both = pd.get_dummies(both, columns=text, drop_first=True, dtype=float)
     for c in list(both):
         if both[c].isna().any():
             both[c + "_empty"] = both[c].isna().astype(float)
@@ -137,10 +145,13 @@ def bent_distribution_regression(X, y, Xq, cuts):
     return distribution_regression(*(lambda a: (a[0], y, a[1]))(bent(X, Xq)), cuts)
 
 
-def tuned_trees(X, y, Xq, cuts):
-    """Boosted trees on the slices. Size, speed and number of rounds are chosen on held-out training rows."""
+def tuned_trees(X, y, Xq, cuts, copies=1):
+    """Boosted trees on the slices. Size, speed and number of rounds are chosen on held-out training rows.
+
+    When the rows are stacked in several copies, all copies of a row stay on the same side of the split.
+    """
     k = np.searchsorted(cuts, y)
-    fold = np.random.default_rng(0).permutation(len(y)) % 5 == 0
+    fold = np.tile(np.random.default_rng(0).permutation(len(y) // copies) % 5 == 0, copies)
     best, low = None, np.inf
     for leaves in (4, 8, 16, 31):
         for leaf in (20, 80):

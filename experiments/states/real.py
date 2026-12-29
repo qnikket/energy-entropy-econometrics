@@ -439,7 +439,9 @@ def _question(job):
         code = lambda d: np.array([cuts.index(v) for v in d[column]])  # noqa: E731
     x, z = _hide(q, train[told], r), _hide(q, test[told], r)
     k, truth = code(train), code(test)
+    out_rows = r.permutation(len(x)) % 10 == 0  # the trees stop on these; both copies of a row stay on one side
     if q.startswith("pay, "):  # cells are empty when the question is asked, so rivals learn from full and from emptied rows
+        out_rows = np.r_[out_rows, out_rows]
         x, k = pd.concat([train[told], x], ignore_index=True), np.r_[k, k]
     out = {"system": _answer_score(_from_system(path, q, z, cuts), truth)}
     prep = lambda a: a.assign(wage=np.log(a.wage)) if "wage" in a else a  # noqa: E731
@@ -456,7 +458,8 @@ def _question(job):
     t = HistGradientBoostingClassifier(
         learning_rate=0.05, max_leaf_nodes=8, early_stopping=True, categorical_features="from_dtype", random_state=0
     )
-    t.fit(both.iloc[: len(x)], k)
+    known = both.iloc[: len(x)]
+    t.fit(known[~out_rows], k[~out_rows], X_val=known[out_rows], y_val=k[out_rows])
     P = np.zeros_like(P)
     P[:, t.classes_] = t.predict_proba(both.iloc[len(x) :])
     out["trees for this question"] = _answer_score(P, truth)

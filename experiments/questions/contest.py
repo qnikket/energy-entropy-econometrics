@@ -25,6 +25,7 @@ TABLES_AT = Path(os.environ.get("CONTEST_TABLES", "tables"))
 WEIGHTS = os.environ.get("TABPFN_WEIGHTS", "")
 SMOKE = bool(os.environ.get("SMOKE"))
 MOST, ASK = 2000, 1000  # training and test rows
+COPIES = 5  # when cells are empty, a rival that is trained again sees every row full and emptied in five ways
 
 # file, columns, the usual outcome, the column asked backwards
 TABLES = {
@@ -86,7 +87,7 @@ def read_table(name):
     file, columns, *_ = TABLES[name]
     d = pd.read_csv(TABLES_AT / f"{file}.csv")
     if name == "medical spending":
-        d = d[d.year == 1]  # one row per person
+        d = d[d.year == 1].round({"meddol": 2})  # one row per person, amounts to the cent
     d = d[columns.split()].copy()
     for c in d:
         if c in LABELS.get(name, []) or not pd.api.types.is_numeric_dtype(d[c]):
@@ -119,12 +120,26 @@ def hide(x, rng):
     return x
 
 
+def slices(y, most=20):
+    """Cut points with equal shares of the training rows, each half-way between two values that were seen.
+
+    So a method that answers with a smooth curve never has to put its chance into a slice of no width.
+    """
+    from rivals import merged
+
+    v = np.unique(y)
+    if len(v) <= most:
+        at = np.arange(len(v) - 1)
+    else:
+        at = np.unique(np.searchsorted(v, np.quantile(y, np.arange(1, most) / most, method="lower")))
+        at = at[at < len(v) - 1]
+    return merged(y, (v[at] + v[at + 1]) / 2)
+
+
 class Target:
     """The slices that are scored, the same for every method."""
 
     def __init__(self, train, column):
-        from rivals import slices
-
         self.column, self.text = column, not pd.api.types.is_numeric_dtype(train[column])
         self.values = sorted(train[column].unique()) if self.text else None
         self.cuts = None if self.text else slices(train[column].to_numpy(float))
@@ -142,15 +157,16 @@ class Target:
 
 
 def job(name, repeat, question):
-    """Training inputs, codes, test inputs and codes for a question."""
+    """Training rows, the slices, training inputs, their emptied copies if any, test inputs and test rows."""
     train, test = split(name, repeat)
     column = TABLES[name][3] if question == "backward" else TABLES[name][2]
     t = Target(train, column)
     x, z = train.drop(columns=column), test.drop(columns=column)
     if question == "cells empty":
         rng = np.random.default_rng([repeat, 5])
-        return train, t, x, hide(x, rng), hide(z, rng), test
-    return train, t, x, None, z, test
+        z = hide(z, rng)
+        return train, t, x, [hide(x, rng) for _ in range(COPIES)], z, test
+    return train, t, x, [], z, test
 
 
 def _by_cut(F):
@@ -180,20 +196,39 @@ def system(name, repeat):
     from system import build, load
 
     train, _ = split(name, repeat)
-    start = time.time()
     s = build(train, last=TABLES[name][2], draws=2)
     path = STORE / f"system_{name}_{repeat}.npz".replace(" ", "_")
     s.save(path)
-    s, built = load(path), time.time() - start
+    s = load(path)
     path.unlink()
     for q in QUESTIONS:
         _, t, _, _, z, test = job(name, repeat, q)
-        yield q, t, from_answer(s.ask(t.column, z), t), test, built
+        yield q, t, from_answer(s.ask(t.column, z), t), test
 
 
 def _learn(x, hidden, k):
-    """When cells are empty at the question, a rival learns from the full rows and from emptied copies."""
-    return (x, k) if hidden is None else (pd.concat([x, hidden], ignore_index=True), np.r_[k, k])
+    """When cells are empty at the question, a rival learns from the full rows and from the emptied copies."""
+    return pd.concat([x, *hidden], ignore_index=True), np.tile(k, 1 + len(hidden)), 1 + len(hidden)
+
+
+def long_tail(y):
+    """Amounts with a long tail are read in logs, by the same rule for TabPFN and the usual regression."""
+    return np.log1p if y.min() >= 0 and pd.Series(y).skew() > 1 else np.asarray
+
+
+def amounts(y):
+    """How TabPFN may read an outcome: a function for the values and one for the cuts."""
+    return long_tail(y), long_tail(y)
+
+
+def ranks(y):
+    """The same outcome as normal scores of its ranks."""
+    from scipy.stats import norm
+
+    a = np.sort(y)
+    middle = lambda v: (np.searchsorted(a, v, "left") + np.searchsorted(a, v, "right") + 1) / 2  # noqa: E731
+    after = lambda c: np.searchsorted(a, c, "right") + 0.5  # noqa: E731
+    return lambda v: norm.ppf(middle(v) / (len(a) + 1)), lambda c: norm.ppf(after(c) / (len(a) + 1))
 
 
 def tabpfn(name, repeat):
@@ -203,8 +238,7 @@ def tabpfn(name, repeat):
     torch.set_num_threads(1)
     for q in QUESTIONS:
         train, t, x, hidden, z, test = job(name, repeat, q)
-        start = time.time()
-        x = x if hidden is None else hidden  # it learns from its context, so it is shown rows like the ones it will meet
+        x = hidden[0] if hidden else x  # it learns from its context, so it is shown rows like the ones it will meet
         both = pd.concat([x, z], ignore_index=True)
         text = [i for i, c in enumerate(both) if not pd.api.types.is_numeric_dtype(both[c])]
         for i in text:
@@ -212,18 +246,35 @@ def tabpfn(name, repeat):
             both[both.columns[i]] = np.where(code < 0, np.nan, code)
         A, B = both.iloc[: len(x)].to_numpy(float), both.iloc[len(x) :].to_numpy(float)
         same = dict(device="cpu", ignore_pretraining_limits=True, categorical_features_indices=text or None, random_state=0)
+        labels = lambda: TabPFNClassifier(model_path=f"{WEIGHTS}/tabpfn-v2-classifier.ckpt", n_estimators=4, **same)  # noqa: E731
         if t.many <= 10:
-            m = TabPFNClassifier(model_path=f"{WEIGHTS}/tabpfn-v2-classifier.ckpt", n_estimators=4, **same).fit(A, t.code(train))
+            m = labels().fit(A, t.code(train))
             P = _place(m.predict_proba(B), m.classes_, t.many)
         elif t.text:
             raise ValueError("more than ten labels")
         else:
-            m = TabPFNRegressor(model_path=f"{WEIGHTS}/tabpfn-v2-regressor.ckpt", n_estimators=4, **same)
-            o = m.fit(A, train[t.column].to_numpy(float)).predict(B, output_type="full")
-            logits = o["logits"]
-            F = o["criterion"].cdf(logits, torch.tensor(np.tile(t.cuts, (len(B), 1)), dtype=logits.dtype))
-            P = _by_cut(np.asarray(F, float))
-        yield q, t, P, test, time.time() - start
+            y, k = train[t.column].to_numpy(float), t.code(train)
+
+            def curve(X, v, Q, read):
+                value, n = np.unique(v, return_counts=True)
+                if n.max() >= 0.1 * len(v):  # a large pile-up, such as no spending: first whether, then how much
+                    pile = value[n.argmax()]
+                    p = labels().fit(X, v == pile).predict_proba(Q)[:, [1]]
+                    P = (1 - p) * curve(X[v != pile], v[v != pile], Q, read)
+                    P[:, np.searchsorted(t.cuts, pile)] += p[:, 0]
+                    return P
+                f, at = read(v)
+                m = TabPFNRegressor(model_path=f"{WEIGHTS}/tabpfn-v2-regressor.ckpt", n_estimators=4, **same)
+                o = m.fit(X, f(v)).predict(Q, output_type="full")
+                cuts = torch.tensor(np.tile(at(t.cuts), (len(Q), 1)), dtype=o["logits"].dtype)
+                return _by_cut(np.asarray(o["criterion"].cdf(o["logits"], cuts), float))
+
+            # it answers with a smooth curve, which pile-ups spoil, so it may read ranks instead of amounts
+            out = np.random.default_rng(0).permutation(len(y)) % 5 == 0
+            tried = [(t.loss(curve(A[~out], y[~out], A[out], read), k[out]).mean(), i) for i, read in enumerate((amounts, ranks))]
+            print("TabPFN reads", ("amounts", "ranks")[min(tried)[1]])
+            P = curve(A, y, B, (amounts, ranks)[min(tried)[1]])
+        yield q, t, P, test
 
 
 def catboost(name, repeat):
@@ -231,14 +282,12 @@ def catboost(name, repeat):
 
     for q in QUESTIONS:
         train, t, x, hidden, z, test = job(name, repeat, q)
-        start = time.time()
-        k = t.code(train)
-        X, K = _learn(x, hidden, k)
+        X, K, copies = _learn(x, hidden, t.code(train))
         text = [c for c in x if not pd.api.types.is_numeric_dtype(x[c])]
         X, Z = X.copy(), z.copy()
         for c in text:
             X[c], Z[c] = X[c].fillna("empty").astype(str), Z[c].fillna("empty").astype(str)
-        out = np.tile(np.random.default_rng(0).permutation(len(x)) % 5 == 0, 1 if hidden is None else 2)
+        out = np.tile(np.random.default_rng(0).permutation(len(x)) % 5 == 0, copies)
         best = None
         for depth in (3, 5, 7):
             for leaf in (1, 20):
@@ -265,7 +314,7 @@ def catboost(name, repeat):
         for gone in ("od_type", "od_wait"):
             params.pop(gone, None)
         m = CatBoostClassifier(**params).fit(X, K)
-        yield q, t, m.predict_proba(Z), test, time.time() - start
+        yield q, t, m.predict_proba(Z), test
 
 
 def _tuned_logits(A, K, B, t, copies=1):
@@ -297,11 +346,10 @@ def _plain(name, repeat, method):
 
     for q in QUESTIONS:
         train, t, x, hidden, z, test = job(name, repeat, q)
-        start = time.time()
         k = t.code(train)
-        X, K = _learn(x, hidden, k)
+        X, K, copies = _learn(x, hidden, k)
         if method == "shares only":
-            yield q, t, np.tile(np.bincount(k, minlength=t.many) + 0.5, (len(z), 1)), test, time.time() - start
+            yield q, t, np.tile(np.bincount(k, minlength=t.many) + 0.5, (len(z), 1)), test
             continue
         prep = X.copy(), z.copy()
         if method != "trees":  # amounts with a long tail are read in logs, chosen on the training rows only
@@ -312,12 +360,12 @@ def _plain(name, repeat, method):
                         a[c] = np.log1p(a[c])
         A, B = r.matrix(*prep)
         if method == "trees":
-            P = r.tuned_trees(A, K.astype(float), B, np.arange(t.many - 1) + 0.5)[0]
-            yield q, t, _by_cut(P), test, time.time() - start
+            P = r.tuned_trees(A, K.astype(float), B, np.arange(t.many - 1) + 0.5, copies)[0]
+            yield q, t, _by_cut(P), test
         elif method == "logit with bends":
             A, B = r.bent(A, B)
-            P = _tuned_logits(A, K, B, t, 1 if hidden is None else 2)
-            yield q, t, P, test, time.time() - start
+            P = _tuned_logits(A, K, B, t, copies)
+            yield q, t, P, test
         else:  # the usual regression: a bell curve for numbers (in logs when the tail is long), a logit for labels
             if t.text:
                 from sklearn.linear_model import LogisticRegression
@@ -327,11 +375,10 @@ def _plain(name, repeat, method):
                 m = make_pipeline(StandardScaler(), LogisticRegression(C=1e4, max_iter=400)).fit(A[:, 1:], K)
                 P = _place(m.predict_proba(B[:, 1:]), m.classes_, t.many)
             else:
-                y = np.tile(train[t.column].to_numpy(float), 1 if hidden is None else 2)
-                long = y.min() >= 0 and pd.Series(y).skew() > 1
-                f = np.log1p if long else np.asarray
+                y = np.tile(train[t.column].to_numpy(float), copies)
+                f = long_tail(train[t.column].to_numpy(float))
                 P = _by_cut(r.regression(A, f(y), B, f(t.cuts))[0])
-            yield q, t, P, test, time.time() - start
+            yield q, t, P, test
 
 
 def nrgboost(name, repeat):
@@ -339,7 +386,6 @@ def nrgboost(name, repeat):
     from nrgboost import Dataset, NRGBooster
 
     train, _ = split(name, repeat)
-    start = time.time()
     fill = {}
 
     def ready(d):
@@ -366,24 +412,24 @@ def nrgboost(name, repeat):
     out = np.random.default_rng(0).permutation(len(full)) % 5 == 0
     column = TABLES[name][2]
     t = Target(train, column)
+    fixed = dict(shrinkage=0.15, num_threads=1, num_model_samples=20_000)
     best = None
-    grid = [dict(max_leaves=a, max_ratio_in_leaf=2) for a in (16, 64, 256)]
-    for g in grid:
-        m = NRGBooster.fit(
-            Dataset(full[~out], num_bins=64), dict(num_trees=60, shrinkage=0.15, num_threads=1, num_model_samples=20_000, **g), seed=0
-        )
-        for rounds in (5, 10, 20, 40, 60):
-            loss = t.loss(_bins(m, full[out], column, t, rounds), t.code(train[out])).mean()
-            if best is None or loss < best[0]:
-                best = loss, rounds, g
-    m = NRGBooster.fit(
-        Dataset(full, num_bins=64), dict(num_trees=best[1], shrinkage=0.15, num_threads=1, num_model_samples=20_000, **best[2]), seed=0
-    )
-    built = time.time() - start
+    for leaves in (16, 64, 256):
+        size = dict(max_leaves=leaves, max_ratio_in_leaf=2)
+        for most, steps in ((60, (5, 10, 20, 40, 60)), (200, (80, 100, 120, 150, 200))):
+            if most == 200 and best[1:] != (60, size):
+                break  # more trees are tried only where the last ones still helped
+            m = NRGBooster.fit(Dataset(full[~out], num_bins=64), fixed | size | dict(num_trees=most), seed=0)
+            for rounds in steps:
+                loss = t.loss(_bins(m, full[out], column, t, rounds), t.code(train[out])).mean()
+                if best is None or loss < best[0]:
+                    best = loss, rounds, size
+    print("NRGBoost size:", *best[1:])
+    m = NRGBooster.fit(Dataset(full, num_bins=64), fixed | best[2] | dict(num_trees=best[1]), seed=0)
     for q in QUESTIONS:
         _, t, _, _, z, test = job(name, repeat, q)
         if q != "cells empty":
-            yield q, t, _bins(m, ready(z), t.column, t), test, built
+            yield q, t, _bins(m, ready(z), t.column, t), test
             continue
         # empty cells: ten starts from other rows, then five rounds of drawing each empty cell from the model itself
         rng = np.random.default_rng([repeat, 9])
@@ -404,7 +450,7 @@ def nrgboost(name, repeat):
                     if len(at):
                         d = _redraw(m, d, c, at, rng, levels)
             P = P + _bins(m, d, t.column, t)
-        yield q, t, P / 10, test, built
+        yield q, t, P / 10, test
 
 
 def _raw(m, d, column, rounds=None):
@@ -462,7 +508,6 @@ def joint_normal(name, repeat):
     from scipy import stats
 
     train, _ = split(name, repeat)
-    start = time.time()
     numbers = [c for c in train if pd.api.types.is_numeric_dtype(train[c])]
     ladder = {c: np.sort(train[c].dropna().to_numpy()) for c in numbers}
 
@@ -488,7 +533,6 @@ def joint_normal(name, repeat):
     mu, C = A.mean().to_numpy(), np.nan_to_num(A.cov().to_numpy())
     w, V = np.linalg.eigh(C)
     C = (V * np.maximum(w, 1e-6)) @ V.T
-    built = time.time() - start
     for q in QUESTIONS:
         _, t, _, _, z, test = job(name, repeat, q)
         G = ready(z)
@@ -508,7 +552,7 @@ def joint_normal(name, repeat):
                 a = ladder[t.column]
                 edge = stats.norm.ppf(np.clip(np.searchsorted(a, t.cuts, "right") / len(a), 1e-4, 1 - 1e-4))
                 P[rows] = _by_cut(stats.norm.cdf((edge - m) / sd))
-        yield q, t, P, test, built
+        yield q, t, P, test
 
 
 def run(method, name, repeat):
@@ -516,7 +560,8 @@ def run(method, name, repeat):
     make = makers.get(method) or (lambda a, b: _plain(a, b, method))
     STORE.mkdir(parents=True, exist_ok=True)
     out, rows = [], split(name, repeat, numbers=True)
-    for q, t, P, test, seconds in make(name, repeat):
+    start = time.time()  # a method that builds one model per table spends that time before its first answer
+    for q, t, P, test in make(name, repeat):
         out.append(
             pd.DataFrame(
                 dict(
@@ -526,55 +571,93 @@ def run(method, name, repeat):
                     question=q,
                     row=rows,
                     loss=t.loss(P, t.code(test)),
-                    seconds=seconds,
+                    seconds=time.time() - start,
                 )
             )
         )
+        start = time.time()
     pd.concat(out).to_csv(STORE / f"{method}__{name}__{repeat}.csv.gz".replace(" ", "_"), index=False)
 
 
 def read(store=STORE):
-    """Averages, share of the possible gain, and paired gaps with errors."""
+    """Averages, share of the possible gain, paired gaps with errors, and the four pass lines."""
     d = pd.concat([pd.read_csv(f) for f in sorted(Path(store).glob("*.csv.gz"))])
-    key = ["table", "question"]
-    wide = d.pivot(index=[*key, "repeat", "row"], columns="method", values="loss")
-    lacking = wide.isna().groupby(level=[0, 1]).any()
-    if lacking.any().any():
-        print("missing:", lacking.stack()[lambda v: v].index.tolist())
-    mean = wide.groupby(level=[0, 1]).mean()
-    order = [m for m in METHODS if m in mean]
-    mean = mean.reindex(columns=order).loc[[(t, q) for t in TABLES for q in QUESTIONS if (t, q) in mean.index]]
+    jobs = d.groupby(["method", "table", "repeat"]).ngroups
+    if jobs != len(METHODS) * len(TABLES) * REPEATS:
+        raise SystemExit(f"{jobs} of {len(METHODS) * len(TABLES) * REPEATS} jobs are in. Averages over different rows would mislead.")
+    wide = d.pivot(index=["table", "question", "repeat", "row"], columns="method", values="loss")[list(METHODS)]
+    if wide.isna().any().any():
+        raise SystemExit("some methods did not score some rows")
+    each = wide.groupby(level=[0, 1, 2]).mean()
+    mean = each.groupby(level=[0, 1]).mean().loc[[(t, q) for t in TABLES for q in QUESTIONS]]
     print("\nScore, lower is better")
     print(mean.round(4).to_string())
-    others = [m for m in order if m not in ("system", "shares only")]
+    print("average".ljust(13), mean.mean().round(4).to_dict())
+    others = [m for m in METHODS if m not in ("system", "shares only")]
     best, who = mean[others].min(axis=1), mean[others].idxmin(axis=1)
     # the best rival is picked after the fact, on the same rows, which flatters it a little
+    gain = mean[["system", *others]].rsub(mean["shares only"], axis=0)
     room = mean["shares only"] - best
-    share = (mean["shares only"].to_numpy()[:, None] - mean[["system", *others]]) / room.to_numpy()[:, None]
+    share = gain.div(room, axis=0)
     gaps = []
     for (t, q), g in wide.groupby(level=[0, 1]):
         for m in others:
-            v = (g["system"] - g[m]).dropna()
+            v = g["system"] - g[m]
             by = (v - v.mean()).groupby(level="row").sum()  # a row can be in the test set of more than one split
-            gaps.append(dict(table=t, question=q, rival=m, gap=v.mean(), error=np.sqrt((by**2).sum()) / len(v)))
+            splits = v.groupby(level="repeat").mean()
+            gaps.append(
+                dict(table=t, question=q, rival=m, gap=v.mean(), error=np.sqrt((by**2).sum()) / len(v), agree=splits.gt(0).nunique() == 1)
+            )
     gaps = pd.DataFrame(gaps)
-    gaps["verdict"] = np.select([gaps.gap < -1.96 * gaps.error, gaps.gap > 1.96 * gaps.error], ["win", "loss"], "tie")
+    # the error covers the luck of the test rows only, so a win or a loss must also show in all three splits
+    gaps["verdict"] = np.select(
+        [gaps.agree & (gaps.gap < -1.96 * gaps.error), gaps.agree & (gaps.gap > 1.96 * gaps.error)], ["win", "loss"], "tie"
+    )
+    count = (
+        gaps.groupby(["rival", "verdict"]).size().unstack(fill_value=0).reindex(index=others, columns=["win", "tie", "loss"], fill_value=0)
+    )
     print("\nThe system against each rival, 30 questions")
-    print(gaps.groupby(["rival", "verdict"]).size().unstack(fill_value=0).reindex(others).to_string())
+    print(count.to_string())
+    known = room > 0.01  # little to gain where even the best rival cannot beat plain shares
     print("\nShare of the possible gain (plain shares = 0, best rival = 1)")
-    known = room > 0.01  # nothing to gain where even the best rival cannot beat plain shares
     print(share[known].groupby(level=1).mean().loc[lambda v: [q for q in QUESTIONS if q in v.index]].round(3).to_string())
     print("all".ljust(13), share[known].mean().round(3).to_dict(), f"({known.sum()} questions with something to gain)")
-    behind = mean["system"] / best - 1
-    t = pd.DataFrame(dict(best=who, behind=behind.map("{:+.1%}".format), share=share["system"].round(2)))
+    print("left out:", {k: dict(gain[["system"]].assign(best=room).loc[k].round(4)) for k in known.index[~known]})
+    pooled = gain.sum() / room.sum()
+    print("all gains added up, all 30:", pooled.round(3).to_dict())
     print("\nThe system against the best rival, picked afterwards")
-    print(t.to_string())
+    behind = (mean["system"] / best - 1).map("{:+.1%}".format)
+    print(pd.DataFrame(dict(best=who, behind=behind, share=share["system"].round(2))).to_string())
     either = mean[["catboost", "trees"]].min(axis=1)
-    print(f"\nagainst the better of CatBoost and tuned trees: {(mean['system'] / either - 1).mean():+.2%} on average")
-    time_ = d.groupby(["method", "table", "repeat", "question"]).seconds.first().unstack()
-    builds = pd.Series({m: 1 if m in ("system", "nrgboost", "joint normal") else 3 for m in order})
-    total = time_.max(axis=1).where(time_.index.get_level_values(0).map(builds) == 1, time_.sum(axis=1)).groupby(level=0).median()
-    print("\nmodels per table and median seconds per table:", {m: (int(builds[m]), round(float(total[m]))) for m in order})
+    apart = (mean["system"] / either - 1).mean()
+    lines = [
+        ("4a runs on all ten", d[d.method == "system"].table.nunique() == len(TABLES), "see the README for the first try"),
+        (
+            "4b share of the possible gain 85% or more",
+            share.loc[known, "system"].mean() >= 0.85,
+            f"{share.loc[known, 'system'].mean():.1%}",
+        ),
+        (
+            "   TabPFN is the best rival on",
+            "",
+            f"{(who == 'tabpfn').sum()} of 30, clearly ahead of the system on {count.loc['tabpfn', 'loss']}",
+        ),
+        (
+            "4c better on average than NRGBoost and the joint normal",
+            bool(mean["system"].mean() < min(mean["nrgboost"].mean(), mean["joint normal"].mean())),
+            f"{mean['system'].mean():.4f} against {mean['nrgboost'].mean():.4f} and {mean['joint normal'].mean():.4f}",
+        ),
+        (
+            "4d within 1% of the better of CatBoost and tuned trees",
+            bool(apart <= 0.01),
+            f"{apart:+.2%}, {(either - mean['system']).sum() / (mean['shares only'] - either).sum():+.1%} of their gain",
+        ),
+    ]
+    print("\nPass lines")
+    for name, passed, note in lines:
+        print(name.ljust(60), str(passed).ljust(6), note)
+    time_ = d.groupby(["method", "table", "repeat", "question"]).seconds.first().groupby(level=[0, 1, 2]).sum().groupby(level=0).median()
+    print("\nmedian seconds per table, building and answering, on a shared machine:", time_.reindex(METHODS).round().astype(int).to_dict())
     return mean, gaps, share
 
 
