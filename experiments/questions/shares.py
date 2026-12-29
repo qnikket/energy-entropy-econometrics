@@ -31,7 +31,7 @@ TAILS = (2.5, 3, 4, 5, 7, 10, 30)
 def prices(folder, start, end):
     """Last traded prices of ordinary shares, day by day. Funds (ISIN not starting with INE) are left out."""
     out = []
-    for f in sorted(Path(folder).glob("BhavCopy*.zip")):
+    for f in sorted(Path(folder).rglob("BhavCopy*.zip")):
         day = f.name.split("_")[6]
         if start.replace("-", "") <= day <= end.replace("-", ""):
             x = pd.read_csv(
