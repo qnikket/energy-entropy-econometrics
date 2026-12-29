@@ -1,4 +1,4 @@
-"""Every pass line of the twelve tests, first and second run side by side, read from the result files.
+"""Every pass line of the twelve tests, first and latest run side by side, read from the result files.
 
 python experiments/states/report.py      writes experiments/states/RESULTS.md
 """
@@ -41,7 +41,7 @@ def main():
     total = [0, 0]
     for t, name in NAMES.items():
         first, second = lines(RESULTS / "first_engine", t), lines(RESULTS, t)
-        out += [f"## {t}. {name}", "", "| Pass line | First run | Second run | Evidence, second run |", "|---|---|---|---|"]
+        out += [f"## {t}. {name}", "", "| Pass line | First run | Latest run | Evidence, latest run |", "|---|---|---|---|"]
         for claim in [*first, *[c for c in second if c not in first]]:
             say = []
             for i, run in enumerate((first, second)):
@@ -55,7 +55,7 @@ def main():
             seen = (second.get(claim) or first[claim])["evidence"].replace("|", "/")
             out.append(f"| {claim.replace('|', '/')} | {say[0]} | {say[1]} | {seen} |")
         out.append("")
-    out[3:3] = ["", f"First try: {held[0]} of {total[0]} held. Second run, after repairs and so not a fresh test: {held[1]} of {total[1]}."]
+    out[3:3] = ["", f"First try: {held[0]} of {total[0]} held. Latest run, after repairs and so not a fresh test: {held[1]} of {total[1]}."]
     (HERE / "RESULTS.md").write_text("\n".join(out).rstrip() + "\n")
     print(out[4])
 

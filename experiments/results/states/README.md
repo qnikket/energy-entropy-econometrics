@@ -3,9 +3,9 @@
 | Folder | What it is |
 |---|---|
 | `first_engine/` | The first run, committed before anyone reviewed it. Every pass and fail is kept as it was. |
-| this folder | The second run, after five reviewers and a referee found faults and the engine was repaired. |
+| this folder | The latest run, after five reviewers and a referee found faults and the engine was repaired. |
 
-The second run uses the same data and the same pass lines, so it is **not** a fresh test. It shows what the repairs changed. Fresh questions and fresh data are in `experiments/questions/`.
+Later runs use the same data and the same pass lines, so they are **not** fresh tests. They show what the repairs changed. The third run repaired the error bars, which moved only the ranges on the page of test 9, and the boosted trees in test 10, which had tuned themselves on copies of their own rows. Every other file came out the same to the last digit, and so did every pass and fail. Fresh questions and fresh data are in `experiments/questions/`.
 
 Known faults of the first run:
 

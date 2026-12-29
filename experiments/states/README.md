@@ -8,7 +8,7 @@ The idea is explained in [`docs/states.md`](../../docs/states.md). The [pass lin
 
 **It works as a careful general tool, about level with good ordinary models. It is not better than them.** Counting the ways gave a clear answer in the one case where the ways are known exactly, batting averages. Where nobody can count, the system says "not settled".
 
-On the first try 44 of 49 lines held. Five AI reviewers and a referee then found faults in the code and in our reading, and the engine was repaired. The second run uses the same data, so it shows what the repairs changed and is not a fresh test. No outside person has reviewed this yet. [Every line, both runs](RESULTS.md).
+On the first try 44 of 49 lines held. Five AI reviewers and a referee then found faults in the code and in our reading, and the engine was repaired. 46 lines held in the second run, and the same 46 in a third after the error bars and one rival were repaired. All runs use the same data, so they show what the repairs changed and are not fresh tests. No outside person has reviewed this yet. [Every line, first and latest run](RESULTS.md).
 
 ## Do the parts work? (made-up data, true answer known)
 
@@ -29,7 +29,7 @@ On the first try 44 of 49 lines held. Five AI reviewers and a referee then found
 
 **9. Pay and schooling.** The system is level with the best of eight ordinary models of the whole spread of pay (2.679 against 2.682 to 2.989, lower is better), and well ahead of the usual wage regression (by 0.039, error 0.003). A stronger logit built by a reviewer beat it by 0.005 (error 0.002). Call it a tie. The page says nothing about *why* people are well paid, because nobody can count the ways.
 
-**10. One saved file, nine questions.** One system answered nine questions about as well as models trained for each one. The average gap was 0.01% in the second run, and 0.3% against the stronger rivals of the reviewers, with 2.5% as the worst.
+**10. One saved file, nine questions.** One system answered nine questions about as well as models trained for each one. It was 0.2% behind on average and 2.3% at worst, and 0.3% behind the stronger rivals of the reviewers. An earlier 0.01% was too kind to us: on two questions the boosted trees had tuned themselves on copies of their own rows.
 
 **11. Ten textbook tables, no settings by hand.** It runs on all ten. Against the best of six rivals on each table, with proper error bars from the first run, it wins clearly once, loses clearly twice and ties seven times.
 

@@ -2,11 +2,11 @@
 
 Built by `report.py` from the files in `experiments/results/states`. The [short version is here](README.md).
 
-First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 of 49.
+First try: 44 of 49 held. Latest run, after repairs and so not a fresh test: 46 of 49.
 
 ## 1. Honesty: no count, no cause
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | No count, no cause | held | held | named a cause in 0 of 200 identical pairs |
 | With the count, both twins get the right cause | held | held | 0 wrong of 400 |
@@ -16,7 +16,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 2. Straight lines
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Plain system equals OLS and logit | held | held | largest relative gap in a slope: OLS 3e-12, logit 4e-11 |
 | 100 rows, 20 inputs: within 10% of the better of OLS and ridge | held | held | error states 1.246, OLS 1.282, ridge 1.228, average only 2.020 |
@@ -26,7 +26,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 3. False alarms
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Unrelated columns, plain: alarms in at most 6.4% of tables | held | held | 5.8% |
 | Unrelated columns, skewed and tied: alarms in at most 6.4% of tables | held | held | 6.0% |
@@ -38,7 +38,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 4. A count is given
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Right cause in 95% of the pure worlds | held | held | cheaper 98.5%, more ways 98.0% |
 | Intervals cover the true pull 93-97% of the time | held | held | 95.6% of 800 |
@@ -48,7 +48,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 5. A dial
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Beats equal cells in 90% of worlds | held | held | 100.0%; average miss 0.0025 against 0.1591 |
 | Miss below a quarter of 'nothing changes' | held | held | 0.0025 against 0.0527 |
@@ -57,7 +57,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 6. Two jobs, one average
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Right number of states in 90% at moderate noise | held | held | noise 15: 97% and 100%; noise 25: 37% and 98% |
 | One state for a single hump in 95% | held | held | bell 100.0%, fat 100.0%, flat 97.5%, skewed 100.0% |
@@ -67,7 +67,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 7. Batting averages
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | .300 at 10-66 at-bats is explained by the ways | held | held | 128 seasons, 111 expected from 6.3 times the usual ways, 10 if the ways are ignored |
 | .299 at 67-199 at-bats is explained by the ways | held | held | 24 seasons, 27 expected from 1.30 times the usual ways |
@@ -76,29 +76,29 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 8. Fathers and sons
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | The two usual measures clearly disagree in at least 3 of 15 comparisons, and the page warns | held | held | 3 of 15 |
 | The pull at equal totals agrees with a log-linear model in at least 12 of 15 | **failed** | **failed** | 10 of 15 |
 
 ## 9. Pay and schooling
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Three sentences written beforehand hold on fresh rows | held | held | 3 of 3 |
 | Held-out score at least level with one logit per cut | held | held | system 2.6793, tuned trees 2.6824, one logit per cut, bent 2.6829, one logit per cut 2.6865, boosted trees 2.6875, regression, free shape 2.7001, changing-width regression 2.7087, regression 2.7185, quantile 2.7332, shares only 2.9888 |
 
 ## 10. One saved file, nine questions
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
-| Same answers and same error bars after the data are gone | held | held | largest change 0e+00; file 510 kB, table 319 kB |
-| Within 2% of the best rival on average | held | held | +0.01% on average, +1.48% at worst (part-time from everything) |
+| Same answers and same error bars after the data are gone | held | held | largest change 0e+00; file 538 kB, table 319 kB |
+| Within 2% of the best rival on average | held | held | +0.18% on average, +2.33% at worst (part-time from everything) |
 | The order of the columns hardly matters (within 2%) | **failed** | held | 0.00% at worst (pay, schooling hidden for the young) |
 
 ## 11. Ten textbook tables
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Runs on all ten tables with no hand setting | held | held | 10 of 10 |
 | Level or better than a changing-width regression on 4 of the 6 larger tables | held | held | 6 of 6: bwght, crime1, k401k, twoyear, smoke, mroz |
@@ -107,7 +107,7 @@ First try: 44 of 49 held. Second run, after repairs and so not a fresh test: 46 
 
 ## 12. Next month's market
 
-| Pass line | First run | Second run | Evidence, second run |
+| Pass line | First run | Latest run | Evidence, latest run |
 |---|---|---|---|
 | Beats last month's swings in both periods | **failed** | **failed** | 1980-1999: 2.945 against 2.950; 2000-2018: 2.945 against 2.911; gap +0.0142, error 0.0118 |
 | Beats GARCH, fat tails in both periods | **failed** | **failed** | 1980-1999: 2.945 against 2.954; 2000-2018: 2.945 against 2.926; gap +0.0049, error 0.0110 |
