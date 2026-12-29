@@ -1,13 +1,19 @@
-     group   counts_once  bends  tests  articles             printed             counted  fall  fall_error  share_gone
-       all    every test      3  29312       547 +25% (+16% to +35%)  +13% (+4% to +23%) 0.104       0.016       0.465
-       all    every test      5  29312       547  +17% (+7% to +28%)   +3% (-6% to +14%) 0.122       0.024       0.788
-       all    every test      8  29312       547 +30% (+15% to +47%)   +5% (-8% to +21%) 0.212       0.041       0.800
-       all every article      3  29312       547 +39% (+22% to +58%) +27% (+10% to +45%) 0.093       0.021       0.282
-       all every article      5  29312       547 +29% (+12% to +49%)  +15% (-1% to +34%) 0.115       0.034       0.453
-       all every article      8  29312       547 +35% (+10% to +64%) +10% (-12% to +37%) 0.201       0.058       0.677
-main tests    every test      3  20817       529 +30% (+19% to +41%)  +16% (+6% to +26%) 0.113       0.020       0.435
-main tests    every test      5  20817       529 +23% (+11% to +36%)   +8% (-3% to +20%) 0.131       0.030       0.631
-main tests    every test      8  20817       529 +33% (+16% to +53%)  +4% (-10% to +20%) 0.248       0.050       0.863
-main tests every article      3  20817       529 +49% (+29% to +71%) +34% (+15% to +56%) 0.102       0.024       0.259
-main tests every article      5  20817       529 +44% (+22% to +69%)  +30% (+9% to +54%) 0.103       0.036       0.284
-main tests every article      8  20817       529 +51% (+22% to +88%)  +24% (-3% to +59%) 0.197       0.061       0.475
+     group         counts_once  bends  tests  articles             printed             counted  fall  fall_error  share_gone
+       all          every test      3  29312       547 +25% (+16% to +35%)  +13% (+4% to +23%) 0.104       0.016       0.465
+       all          every test      5  29312       547  +17% (+7% to +28%)   +3% (-6% to +14%) 0.122       0.024       0.788
+       all          every test      8  29312       547 +30% (+15% to +47%)   +5% (-8% to +21%) 0.212       0.041       0.800
+       all       every article      3  29312       547 +39% (+22% to +58%) +27% (+10% to +45%) 0.093       0.021       0.282
+       all       every article      5  29312       547 +29% (+12% to +49%)  +15% (-1% to +34%) 0.115       0.034       0.453
+       all       every article      8  29312       547 +35% (+10% to +64%) +10% (-12% to +37%) 0.201       0.058       0.677
+       all weights in the file      3  29312       547 +36% (+21% to +53%) +25% (+10% to +42%) 0.085       0.016       0.276
+       all weights in the file      5  29312       547 +27% (+11% to +45%)  +15% (-0% to +34%) 0.094       0.025       0.395
+       all weights in the file      8  29312       547 +31% (+10% to +56%)  +9% (-10% to +33%) 0.183       0.044       0.675
+main tests          every test      3  20817       529 +30% (+19% to +41%)  +16% (+6% to +26%) 0.113       0.020       0.435
+main tests          every test      5  20817       529 +23% (+11% to +36%)   +8% (-3% to +20%) 0.131       0.030       0.631
+main tests          every test      8  20817       529 +33% (+16% to +53%)  +4% (-10% to +20%) 0.248       0.050       0.863
+main tests       every article      3  20817       529 +49% (+29% to +71%) +34% (+15% to +56%) 0.102       0.024       0.259
+main tests       every article      5  20817       529 +44% (+22% to +69%)  +30% (+9% to +54%) 0.103       0.036       0.284
+main tests       every article      8  20817       529 +51% (+22% to +88%)  +24% (-3% to +59%) 0.197       0.061       0.475
+main tests weights in the file      3  20817       529 +38% (+20% to +59%)  +26% (+8% to +46%) 0.095       0.019       0.293
+main tests weights in the file      5  20817       529 +32% (+14% to +54%)  +20% (+1% to +43%) 0.096       0.031       0.342
+main tests weights in the file      8  20817       529 +35% (+10% to +65%) +10% (-13% to +40%) 0.204       0.052       0.679

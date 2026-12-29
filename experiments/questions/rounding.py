@@ -182,6 +182,8 @@ def _after(job):
     d = load(folder, which)
     d = d[groups(d, which)[name]]
     d = p.one_say(d) if say == "every article" else d[p.in_window(d.c, d.s, d.r)]
+    if say == "weights in the file":  # one over all tests of the article, also those that do not enter here
+        d = d.assign(n=d.weight_article * len(d) / d.weight_article.sum())
     d = d.reset_index(drop=True)
     a, b = p.published("no fix", d, 1.96, knots=bends), p.counting(p.prepare(d), 1.96, knots=bends)
     t = (d.c * d.r / d.s).to_numpy()
@@ -200,7 +202,8 @@ def _after(job):
 
 def after(folder, which, workers=3):
     names = ("all", "main tests") if which == "earlier" else ("all", "DID", "IV", "RCT", "RDD")
-    jobs = [(folder, which, g, say, bends) for g in names for say in ("every test", "every article") for bends in p.KNOTS]
+    ways = ("every test", "every article", *(["weights in the file"] if which == "earlier" else []))
+    jobs = [(folder, which, g, say, bends) for g in names for say in ways for bends in p.KNOTS]
     with ProcessPoolExecutor(workers) as pool:
         t = pd.DataFrame(pool.map(_after, jobs))
     show = t.copy()

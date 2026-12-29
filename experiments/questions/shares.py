@@ -247,11 +247,15 @@ def rivals(old, new, scale=1.0):
     return out
 
 
-def two_windows(folder, window):
-    """Prices and price lists before and after, the moves of shares seen in both, and which days have a new list."""
+def two_windows(folder, window, price="last"):
+    """Prices and price lists before and after, the moves of shares seen in both, and which days have a new list.
+
+    price: "last" is the last trade of the day, "ClsPric" the official closing price of the exchange.
+    """
     (a, b), (c, d) = WINDOWS[window]
     x, y = prices(folder, a, b), prices(folder, c, d)
     s, t = price_step(x), price_step(y)
+    x, y = x.assign(last=x[price]), y.assign(last=y[price])
     old, new = moves(x, s), moves(y, t)
     enough = old.groupby("share").size()
     keep = enough.index[enough >= 10].intersection(new.share.unique())
@@ -262,9 +266,9 @@ def two_windows(folder, window):
     return x, y, s, t, old, new, was, keep, changed
 
 
-def forecast(folder, window):
+def forecast(folder, window, price="last"):
     """Everything but the outcome: old moves, the new days with their prices and price lists, and all forecasts."""
-    x, y, s, t, old, new, was, keep, changed = two_windows(folder, window)
+    x, y, s, t, old, new, was, keep, changed = two_windows(folder, window, price)
     # how much livelier the whole market was, read from shares whose price list never changed
     moved = new.share[changed].unique()
     r = lambda m: (m.k * m.step / m.price)[~m.share.isin(moved)].groupby(m.share).mean()  # noqa: E731
@@ -298,15 +302,17 @@ def compare(new, P, pick):
     rows = []
     for m in P:
         v = score(P[m].to_numpy()[pick], zero)
-        gap = np.bincount(day, v - base)
+        gap = np.bincount(day, v - base)[np.bincount(day) > 0]
+        n = np.bincount(day)[np.bincount(day) > 0]
+        lost = gap.sum() / len(v)
         rows.append(
             dict(
                 method=m,
                 seen=zero.sum(),
                 forecast=P[m].to_numpy()[pick].sum(),
                 score=v.mean(),
-                behind=gap.sum() / len(v),
-                error=np.sqrt((gap**2).sum()) / len(v),
+                behind=lost,
+                error=np.sqrt(((gap - n * lost) ** 2).sum() * len(n) / (len(n) - 1)) / len(v),
             )
         )
     return pd.DataFrame(rows).set_index("method")
@@ -341,12 +347,13 @@ GROUPS = {
     "price list unchanged": lambda n, c: ~c,
 }
 
-if __name__ == "__main__":  # python shares.py FOLDER WINDOW [open|kinds]   Without "open" the outcome is not shown.
+if __name__ == "__main__":  # python shares.py FOLDER WINDOW [open|kinds] [official]   Without "open" the outcome is not shown.
     folder, window = sys.argv[1:3]
     if "kinds" in sys.argv:
         print(by_price_kind(folder, window).round(2).to_string())
         sys.exit()
-    old, new, changed, swing, (model, used, after), P = forecast(folder, window)
+    price = "ClsPric" if "official" in sys.argv else "last"
+    old, new, changed, swing, (model, used, after), P = forecast(folder, window, price)
     print(f"{window}: {new.share.nunique()} shares, {len(old)} days before, {len(new)} after, {changed.sum()} on a changed price list")
     print(f"market swing after / before {swing:.2f} (unchanged lists); tail {model.tail}")
     print("price lists after:", new[changed].groupby("step").size().to_dict())

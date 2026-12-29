@@ -1,0 +1,42 @@
+April 2025: 1778 shares, 45944 days before, 40287 after, 8768 on a changed price list
+market swing after / before 0.87 (unchanged lists); tail 7
+price lists after: {0.01: 91, 0.05: 348, 0.1: 6894, 0.5: 988, 1.0: 286, 5.0: 161}
+
+price list changed (8768 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use          13   11.8899  0.0111  0.0000  0.0000
+counting the ways                13   11.8881  0.0111 -0.0000  0.0000
+counting, digits seen after      13   11.8986  0.0111 -0.0000  0.0000
+counting, old price list         13    4.8847  0.0123  0.0012  0.0007
+as quiet as before               13   17.4122  0.0116  0.0005  0.0002
+rounded bell curve               13   10.8728  0.0111  0.0000  0.0001
+logit on step/price              13   10.0696  0.0113  0.0002  0.0001
+logit on step/price and swing    13   19.9859  0.0112  0.0001  0.0003
+boosted trees                    13   14.9222  0.0112  0.0001  0.0003
+
+changed, above 1000 (8238 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use          13   10.6143  0.0117  0.0000  0.0000
+counting the ways                13   10.6143  0.0117 -0.0000  0.0000
+counting, digits seen after      13   10.6248  0.0117 -0.0000  0.0000
+counting, old price list         13    4.1592  0.0130  0.0014  0.0007
+as quiet as before               13   16.2672  0.0122  0.0006  0.0002
+rounded bell curve               13    9.7188  0.0117  0.0000  0.0001
+logit on step/price              13    8.8118  0.0119  0.0002  0.0002
+logit on step/price and swing    13   18.3798  0.0117  0.0001  0.0003
+boosted trees                    13   13.1095  0.0117 -0.0000  0.0003
+
+price list unchanged (31519 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use         172  138.5744  0.0268  0.0000  0.0000
+counting the ways               172  138.5097  0.0268  0.0000  0.0000
+counting, digits seen after     172  138.5529  0.0268 -0.0000  0.0000
+counting, old price list        172  138.5744  0.0268  0.0000  0.0000
+as quiet as before              172  116.6777  0.0296  0.0029  0.0007
+rounded bell curve              172  122.7248  0.0272  0.0005  0.0001
+logit on step/price             172  127.4919  0.0275  0.0007  0.0002
+logit on step/price and swing   172  169.9471  0.0270  0.0003  0.0002
+boosted trees                   172  141.2238  0.0280  0.0012  0.0003

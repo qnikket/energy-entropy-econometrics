@@ -1,0 +1,55 @@
+June 2024: 1665 shares, 43028 days before, 39353 after, 15876 on a changed price list
+market swing after / before 0.97 (unchanged lists); tail 4
+price lists after: {0.01: 15876}
+
+price list changed (15876 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use          97   87.1970  0.0319  0.0000  0.0000
+counting the ways                97   87.0956  0.0319  0.0000  0.0000
+counting, digits seen after      97   87.1011  0.0319  0.0000  0.0000
+counting, old price list         97  414.0097  0.0445  0.0126  0.0012
+as quiet as before               97  282.3901  0.0404  0.0085  0.0009
+rounded bell curve               97   68.3936  0.0328  0.0009  0.0003
+logit on step/price              97   85.5203  0.0317 -0.0002  0.0002
+logit on step/price and swing    97   83.1211  0.0325  0.0006  0.0002
+boosted trees                    97   88.7049  0.0327  0.0008  0.0003
+
+changed, below 50 (4045 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use          75   64.0385  0.0862  0.0000  0.0000
+counting the ways                75   63.9371  0.0862  0.0000  0.0000
+counting, digits seen after      75   63.9371  0.0862  0.0000  0.0000
+counting, old price list         75  298.2347  0.1214  0.0352  0.0042
+as quiet as before               75  161.9838  0.1019  0.0157  0.0028
+rounded bell curve               75   49.6119  0.0894  0.0032  0.0011
+logit on step/price              75   62.7587  0.0860 -0.0002  0.0006
+logit on step/price and swing    75   56.5801  0.0883  0.0021  0.0009
+boosted trees                    75   56.1765  0.0888  0.0026  0.0009
+
+changed, 50 to 250 (11207 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use          22   22.6161  0.0140  0.0000  0.0000
+counting the ways                22   22.6161  0.0140  0.0000  0.0000
+counting, digits seen after      22   22.6205  0.0140  0.0000  0.0000
+counting, old price list         22  113.0631  0.0190  0.0050  0.0007
+as quiet as before               22  116.0089  0.0200  0.0060  0.0005
+rounded bell curve               22   18.3461  0.0142  0.0002  0.0002
+logit on step/price              22   22.2053  0.0139 -0.0002  0.0001
+logit on step/price and swing    22   25.8559  0.0142  0.0001  0.0001
+boosted trees                    22   32.1717  0.0142  0.0002  0.0003
+
+price list unchanged (23477 share days)
+                               seen  forecast   score  behind   error
+method                                                               
+counting, prices in use          56   41.0611  0.0162  0.0000  0.0000
+counting the ways                56   41.0607  0.0162  0.0000  0.0000
+counting, digits seen after      56   41.0622  0.0162 -0.0000  0.0000
+counting, old price list         56   41.0611  0.0162  0.0000  0.0000
+as quiet as before               56  139.2637  0.0185  0.0023  0.0003
+rounded bell curve               56   33.5230  0.0163  0.0001  0.0001
+logit on step/price              56   38.8926  0.0163  0.0001  0.0001
+logit on step/price and swing    56   47.2538  0.0161 -0.0001  0.0000
+boosted trees                    56   53.3262  0.0166  0.0004  0.0001

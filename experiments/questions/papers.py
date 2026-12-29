@@ -60,9 +60,19 @@ def earlier(folder, padded=True, coefficient_too=True):
     d = pd.read_stata(
         Path(folder) / "final_stars_supp.dta",
         convert_categoricals=False,
-        columns=["coefficient", "standard_deviation", "journal_id", "year", "issue", "article_page", "main", "eye_catcher"],
+        columns=[
+            "coefficient",
+            "standard_deviation",
+            "journal_id",
+            "year",
+            "issue",
+            "article_page",
+            "main",
+            "eye_catcher",
+            "weight_article",
+        ],
     )
     x = digits(d.coefficient, d.standard_deviation, padded, coefficient_too)
     x["article"] = d[["journal_id", "year", "issue", "article_page"]].astype(str).agg("|".join, axis=1)
-    out = pd.concat([x, d[["year", "main", "eye_catcher"]]], axis=1)
+    out = pd.concat([x, d[["year", "main", "eye_catcher", "weight_article"]]], axis=1)
     return out[out.fine].drop(columns="fine").reset_index(drop=True)
